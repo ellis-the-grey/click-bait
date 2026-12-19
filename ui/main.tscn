@@ -1,0 +1,82 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://core/tick_engine.gd" id="1_tick"]
+[ext_resource type="Script" path="res://core/click_player.gd" id="2_click"]
+[ext_resource type="Script" path="res://interpreter/chain_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://ui/hex_bloom.gd" id="4_bloom"]
+[ext_resource type="Script" path="res://ui/sequencer_strip.gd" id="5_seq"]
+[ext_resource type="Shader" path="res://shaders/crt_phosphor.gdshader" id="6_crt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("6_crt")
+shader_parameter/scanline_intensity = 0.22
+shader_parameter/vignette_strength = 0.35
+shader_parameter/glow_strength = 0.25
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0196078, 0.0392157, 0.0235294, 1)
+
+[node name="TickEngine" type="Node" parent="."]
+script = ExtResource("1_tick")
+
+[node name="ClickPlayer" type="Node" parent="."]
+script = ExtResource("2_click")
+
+[node name="ChainRouter" type="Node" parent="." node_paths=PackedStringArray("tick_engine", "click_player")]
+script = ExtResource("3_router")
+tick_engine = NodePath("../TickEngine")
+click_player = NodePath("../ClickPlayer")
+
+[node name="HexBloom" type="Control" parent="." node_paths=PackedStringArray("tick_engine", "click_player", "chain_router", "sequencer_strip")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_bloom")
+tick_engine = NodePath("../TickEngine")
+click_player = NodePath("../ClickPlayer")
+chain_router = NodePath("../ChainRouter")
+sequencer_strip = NodePath("../SequencerStrip")
+
+[node name="SequencerStrip" type="Control" parent="." node_paths=PackedStringArray("chain_router")]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -440.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("5_seq")
+chain_router = NodePath("../ChainRouter")
+
+[node name="CRTLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="CRTOverlay" type="ColorRect" parent="CRTLayer"]
+material = SubResource("ShaderMaterial_crt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

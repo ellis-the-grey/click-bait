@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Mono / C#
+.mono/
+data_*/
+mono_crash.*.json
+
+# Export & OS artifacts
+builds/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
