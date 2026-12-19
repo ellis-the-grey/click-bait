@@ -13,3 +13,9 @@ builds/
 *.log
 .DS_Store
 Thumbs.db
+# Android signing keys & secrets
+*.keystore
+*.jks
+*.p12
+*.pem
+local.properties

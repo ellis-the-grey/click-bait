@@ -315,10 +315,10 @@ func _refresh_labels() -> void:
 		_center_hex.secondary_text = "CLOSE"
 	else:
 		_center_hex.primary_text = "%d BPM" % bpm_int
-		_center_hex.secondary_text = "RUNNING · TAP MENU" if running else "STOPPED · TAP MENU"
+		_center_hex.secondary_text = "RUNNING - TAP MENU" if running else "STOPPED - TAP MENU"
 
 	_petal_bpm.primary_text = str(bpm_int)
-	_petal_bpm.secondary_text = "BPM · DRAG"
+	_petal_bpm.secondary_text = "BPM - DRAG"
 
 	_petal_play.primary_text = "STOP" if running else "PLAY"
 	_petal_play.secondary_text = "ACTIVE" if running else "IDLE"
@@ -336,7 +336,7 @@ func _refresh_labels() -> void:
 
 		_petal_blackout.primary_text = chain_router.get_blackout_ratio_text()
 		var phase_tag: String = chain_router.get_current_phase().left(3).to_upper()
-		_petal_blackout.secondary_text = "WIN · %s" % phase_tag
+		_petal_blackout.secondary_text = "WIN - %s" % phase_tag
 
 		var meter_summary: String = "A:%d(%s)" % [ba.step_count, ba.get_subdivision_label()]
 		if bb.enabled:
@@ -426,7 +426,7 @@ func _on_cycle_voice_b() -> void:
 
 func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String) -> void:
 	var phase_tag: String = phase.left(3).to_upper()
-	_petal_blackout.secondary_text = "WIN · %s" % phase_tag
+	_petal_blackout.secondary_text = "WIN - %s" % phase_tag
 
 	if not show_visual:
 		return
@@ -434,7 +434,7 @@ func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: boo
 	var intensity: float = 1.0 if voice == BankState.VoiceSlot.SOUND_A else 0.65
 	_center_hex.trigger_pulse(intensity, 0.22)
 	if not _is_expanded:
-		_center_hex.secondary_text = "%s · STEP %d  [%s]" % [bank_id, step_idx + 1, phase_tag]
+		_center_hex.secondary_text = "%s - STEP %d  [%s]" % [bank_id, step_idx + 1, phase_tag]
 	else:
 		if bank_id == "A":
 			_petal_bank_a.trigger_pulse(intensity * 0.75, 0.18)

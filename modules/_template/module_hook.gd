@@ -2,7 +2,7 @@ class_name PracticeModuleHook
 extends Node
 
 ## Blueprint for Phase 2 plug-in modules (Guided Drills, 24-Fret Syllabus, Transient Radar).
-## Never modify core/ files—subscribe to TickEngine and ChainRouter signals from here.
+## Never modify core/ files--subscribe to TickEngine and ChainRouter signals from here.
 
 @export var tick_engine: TickEngine
 @export var chain_router: ChainRouter
