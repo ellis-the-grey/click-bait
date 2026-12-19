@@ -1,21 +1,19 @@
 class_name TickEngine
 extends Node
 
-## Monotonic 420-PPQ master clock (zero UI dependencies, zero idle CPU).
-## 420 = LCM(1, 2, 3, 4, 5, 6, 7):
-##   1/4 = 420 | 1/8 = 210 | 1/8T = 140 | 1/16 = 105 | 5T = 84 | 6T = 70 | 7T = 60
+## Monotonic 96-PPQ master clock (zero UI dependencies, zero idle CPU).
 
 signal pulse(ppq_tick: int)
 signal tempo_changed(new_bpm: float)
 signal playback_changed(is_running: bool)
 
-const PPQ: int = 420
+const PPQ: int = 96
 const MIN_BPM: float = 20.0
-const MAX_BPM: float = 300.0
+const MAX_BPM: float = 420.0
 const TAP_TIMEOUT_SEC: float = 2.5
 const MAX_TAPS: int = 4
 
-@export_range(20.0, 300.0, 0.5) var bpm: float = 90.0:
+@export_range(20.0, 420.0, 0.5) var bpm: float = 90.0:
 	set(value):
 		var clamped: float = clampf(value, MIN_BPM, MAX_BPM)
 		if is_equal_approx(bpm, clamped):

@@ -61,7 +61,7 @@ func _build_controls() -> void:
     _btn_plus = _create_ctrl_hex("+1", "STEP", 34.0)
     _btn_plus.pressed.connect(_on_steps_plus)
 
-    _btn_sub = _create_ctrl_hex("1/4", "SUB", 38.0)
+    _btn_sub = _create_ctrl_hex("1", "DIV", 38.0)
     _btn_sub.pressed.connect(_on_cycle_sub)
 
     _btn_vis_mode = _create_ctrl_hex("VOICE", "TAP", 38.0)
@@ -176,8 +176,8 @@ func _refresh_all() -> void:
     _btn_minus.secondary_text = step_tag
     _btn_plus.secondary_text = step_tag
 
-    _btn_sub.primary_text = bank.get_subdivision_label()
-    _btn_sub.secondary_text = LocaleManager.t("sub", "SUB")
+    _btn_sub.primary_text = bank.get_division_text()
+    _btn_sub.secondary_text = LocaleManager.t("sub", "DIV")
 
     _btn_vis_mode.primary_text = LocaleManager.t("vis", "VIS") if _visual_edit_mode else LocaleManager.t("voice", "VOICE")
     _btn_vis_mode.secondary_text = LocaleManager.t("tap", "TAP")

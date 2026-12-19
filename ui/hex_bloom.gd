@@ -138,7 +138,7 @@ func _build_ui() -> void:
 	_petal_bpm.dragged_y.connect(_on_bpm_dragged)
 	_petal_bpm.scrolled.connect(_on_bpm_scrolled)
 
-	_petal_bank_a = _make_petal("BANK A", "4 @ 1/4")
+	_petal_bank_a = _make_petal("BANK A", "4 @ DIV 1")
 	_petal_bank_a.pressed.connect(_on_bank_a_pressed)
 
 	_petal_bank_b = _make_petal("BANK B", "OFF")

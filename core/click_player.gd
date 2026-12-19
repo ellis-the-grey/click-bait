@@ -32,12 +32,12 @@ func _ready() -> void:
 		_pool.append(player)
 
 
-func play_slot(voice_slot: int) -> void:
+func play_slot(voice_slot: int, volume_offset_db: float = 0.0) -> void:
 	match voice_slot:
 		BankState.VoiceSlot.SOUND_A:
-			_trigger_voice(sound_a_voice, 0.0)
+			_trigger_voice(sound_a_voice, 0.0 + volume_offset_db)
 		BankState.VoiceSlot.SOUND_B:
-			_trigger_voice(sound_b_voice, -3.5)
+			_trigger_voice(sound_b_voice, -3.5 + volume_offset_db)
 
 
 func preview_voice(voice: Voice) -> void:

@@ -21,7 +21,7 @@ func apply_two_and_four_preset() -> void:
 		return
 	tick_engine.bpm = 45.0
 	chain_router.bank_b.enabled = false
-	chain_router.bank_a.subdivision = BankState.Subdivision.QUARTER
+	chain_router.bank_a.subdivision = 1
 	chain_router.bank_a.resize_steps(4)
 	chain_router.bank_a.steps = [
 		{ "voice": BankState.VoiceSlot.OFF, "visual": true },

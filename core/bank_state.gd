@@ -1,17 +1,7 @@
 class_name BankState
 extends Resource
 
-## Modular pattern bank (Bank A or Bank B): 2-8 steps, 1/4..7T subdivisions, Voice/Visual flags.
-
-enum Subdivision {
-	QUARTER = 1,
-	EIGHTH = 2,
-	TRIPLET = 3,
-	SIXTEENTH = 4,
-	QUINTUPLET = 5,
-	SEXTUPLET = 6,
-	SEPTUPLET = 7
-}
+## Modular pattern bank (Bank A or Bank B): 2-8 beats, 1-8 divisions per beat, Voice/Visual flags.
 
 enum VoiceSlot {
 	OFF = 0,
@@ -19,20 +9,13 @@ enum VoiceSlot {
 	SOUND_B = 2
 }
 
-const SUBDIVISION_LABELS: Dictionary = {
-	Subdivision.QUARTER: "1/4",
-	Subdivision.EIGHTH: "1/8",
-	Subdivision.TRIPLET: "1/8T",
-	Subdivision.SIXTEENTH: "1/16",
-	Subdivision.QUINTUPLET: "5T",
-	Subdivision.SEXTUPLET: "6T",
-	Subdivision.SEPTUPLET: "7T"
-}
+const MIN_DIVISIONS: int = 1
+const MAX_DIVISIONS: int = 8
 
 @export var bank_id: String = "A"
 @export var enabled: bool = true
 @export_range(2, 8) var step_count: int = 4
-@export var subdivision: Subdivision = Subdivision.QUARTER
+@export_range(1, 8) var subdivision: int = 1
 @export var steps: Array[Dictionary] = []
 
 
@@ -40,11 +23,11 @@ func _init(
 	p_bank_id: String = "A",
 	p_enabled: bool = true,
 	p_step_count: int = 4,
-	p_subdivision: Subdivision = Subdivision.QUARTER
+	p_subdivision: int = 1
 ) -> void:
 	bank_id = p_bank_id
 	enabled = p_enabled
-	subdivision = p_subdivision
+	subdivision = clampi(p_subdivision, MIN_DIVISIONS, MAX_DIVISIONS)
 	resize_steps(p_step_count)
 
 
@@ -72,13 +55,26 @@ func toggle_step_visual(idx: int) -> void:
 
 
 func cycle_subdivision() -> void:
-	var next_val: int = (int(subdivision) % 7) + 1
-	subdivision = next_val as Subdivision
+	subdivision = (clampi(subdivision, MIN_DIVISIONS, MAX_DIVISIONS) % MAX_DIVISIONS) + 1
+
+
+func is_subdivision_tick(beat_tick: int) -> bool:
+	var div: int = clampi(subdivision, MIN_DIVISIONS, MAX_DIVISIONS)
+	if beat_tick == 0:
+		return true
+	for s: int in range(1, div):
+		if beat_tick == int(round(float(s * TickEngine.PPQ) / float(div))):
+			return true
+	return false
 
 
 func get_ticks_per_step() -> int:
-	return int(TickEngine.PPQ / int(subdivision))
+	return TickEngine.PPQ
+
+
+func get_division_text() -> String:
+	return str(clampi(subdivision, MIN_DIVISIONS, MAX_DIVISIONS))
 
 
 func get_subdivision_label() -> String:
-	return String(SUBDIVISION_LABELS.get(subdivision, "1/4"))
+	return "DIV %d" % clampi(subdivision, MIN_DIVISIONS, MAX_DIVISIONS)

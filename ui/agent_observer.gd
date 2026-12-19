@@ -93,19 +93,20 @@ func _refresh_metrics() -> void:
     var static_mem_mb: float = float(OS.get_static_memory_usage()) / 1048576.0
 
     var mode_tag: String = "STANDARD"
+    var fps_cap: int = Engine.max_fps
     var fx_count: int = 0
     var theme_title: String = "Cathode Cadence"
 
     var tm: Node = get_node_or_null("/root/ThemeManager")
     if tm != null:
         mode_tag = "PERF_LOCK" if tm.prioritize_performance else "FX_ACTIVE"
+        fps_cap = tm.get_effective_fps_cap()
         fx_count = tm.get_active_glitch_count()
         theme_title = String(tm.get_preset().get("title", theme_title))
 
-    _perf_label.text = "PERF [%s] | %.0f FPS (%.2f ms) | Mem: %.1f MB | Glitches: %d | Theme: %s" % [
+    _perf_label.text = "PERF [%s] | %.0f/%.d FPS (%.2f ms) | Mem: %.1f MB | Glitches: %d | Theme: %s" % [
         mode_tag,
-        fps,
-        frame_ms,
+        fps, fps_cap, frame_ms,
         static_mem_mb,
         fx_count,
         theme_title
