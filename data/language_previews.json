@@ -1,0 +1,62 @@
+{
+    "supported": [
+        {
+            "code": "en",
+            "endonym": "English",
+            "sample": "A toddler can eat, cry, sleep, mumble, shit, and dance. Rhythm is an instinct."
+        },
+        {
+            "code": "es",
+            "endonym": "Español (España)",
+            "sample": "Un niño puede comer, llorar, dormir, balbucear, cagar y bailar. El ritmo es un instinto."
+        },
+        {
+            "code": "es-419",
+            "endonym": "Español (Latinoamérica)",
+            "sample": "Un niño puede comer, llorar, dormir, balbucear, cagar y bailar. El ritmo es un instinto."
+        },
+        {
+            "code": "pt-BR",
+            "endonym": "Português (Brasil)",
+            "sample": "Uma criança sabe comer, chorar, dormir, resmungar, cagar e dançar. O ritmo é um instinto."
+        },
+        {
+            "code": "de",
+            "endonym": "Deutsch",
+            "sample": "Ein Kleinkind kann essen, weinen, schlafen, brabbeln, kacken und tanzen. Rhythmus ist ein Instinkt."
+        },
+        {
+            "code": "fr",
+            "endonym": "Français",
+            "sample": "Un tout-petit sait manger, pleurer, dormir, marmonner, chier et danser. Le rythme est un instinct."
+        },
+        {
+            "code": "ja",
+            "endonym": "日本語",
+            "sample": "幼児は食べ、泣き、眠り、つぶやき、うんちをし、踊ることができる。リズムは本能だ。"
+        },
+        {
+            "code": "ko",
+            "endonym": "한국어",
+            "sample": "아기는 먹고, 울고, 자고, 옹알이하고, 똥 싸고, 춤출 수 있다. 리듬은 본능이다."
+        },
+        {
+            "code": "zh-Hans",
+            "endonym": "简体中文",
+            "sample": "幼儿会吃、会哭、会睡、会嘟囔、会拉屎，也会跳舞。节奏是一种本能。"
+        },
+        {
+            "code": "la",
+            "endonym": "Lingua Latina",
+            "sample": "Infans edere, flere, dormire, murmurare, cacare et saltare potest. Rhythmus est instinctus."
+        }
+    ],
+    "in_development": [
+        {
+            "code": "ar",
+            "endonym": "العربية (قيد التطوير)",
+            "rtl": true,
+            "sample": "يستطيع الطفل الصغير أن يأكل ويبكي وينام ويتمتم ويتغوط ويرقص. الإيقاع غريزة."
+        }
+    ]
+}

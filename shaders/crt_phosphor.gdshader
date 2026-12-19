@@ -1,34 +1,64 @@
 shader_type canvas_item;
 
-uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
-uniform float scanline_intensity : hint_range(0.0, 0.6) = 0.22;
-uniform float vignette_strength : hint_range(0.0, 0.8) = 0.35;
-uniform float glow_strength : hint_range(0.0, 0.6) = 0.25;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
+
+uniform vec4 primary_color : source_color = vec4(0.2, 1.0, 0.4, 1.0);
+uniform vec4 secondary_color : source_color = vec4(0.2, 1.0, 0.4, 1.0);
+
+uniform float crt_strength : hint_range(0.0, 1.0) = 0.65;
+uniform float glitch_strength : hint_range(0.0, 1.0) = 0.35;
+uniform float pulse_strength : hint_range(0.0, 1.0) = 0.80;
+uniform float active_impulse : hint_range(0.0, 1.5) = 0.0;
+
+uniform bool enable_scanline = true;
+uniform bool enable_radiation = true;
+uniform bool enable_chromatic = true;
+uniform bool enable_jitter = false;
+
+float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
 
 void fragment() {
     vec2 uv = SCREEN_UV;
-    vec2 px = SCREEN_PIXEL_SIZE;
+    float fx_gate = glitch_strength * active_impulse;
 
-    vec3 base_col = texture(screen_texture, uv).rgb;
-    vec3 blur_col = (
-        texture(screen_texture, uv + vec2(px.x * 1.8, 0.0)).rgb +
-        texture(screen_texture, uv - vec2(px.x * 1.8, 0.0)).rgb +
-        texture(screen_texture, uv + vec2(0.0, px.y * 1.8)).rgb +
-        texture(screen_texture, uv - vec2(0.0, px.y * 1.8)).rgb
-    ) * 0.25;
+    // 4. Vector Jitter: horizontal scanline micro-tear
+    if (enable_jitter && fx_gate > 0.001) {
+        float band = floor(uv.y * 90.0 + TIME * 24.0);
+        float noise = hash12(vec2(band, floor(TIME * 30.0))) - 0.5;
+        float tear = step(0.82, abs(noise) * 2.0) * noise * 0.018 * fx_gate;
+        uv.x = clamp(uv.x + tear, 0.0, 1.0);
+    }
 
-    vec3 combined = base_col + blur_col * glow_strength;
+    vec4 base_col = texture(screen_tex, uv);
 
-    float lum = dot(combined, vec3(0.299, 0.587, 0.114));
-    vec3 phosphor = vec3(0.20, 1.0, 0.40) * lum * 1.18;
-    vec3 col = mix(combined, phosphor, 0.72);
+    // 3. Chromatic Split: offset sample tinted toward secondary_color
+    if (enable_chromatic && fx_gate > 0.001) {
+        float offset = 0.0035 * fx_gate;
+        vec4 split_sample = texture(screen_tex, clamp(uv + vec2(offset, 0.0), 0.0, 1.0));
+        float split_luma = max(split_sample.r, max(split_sample.g, split_sample.b));
+        base_col.rgb = mix(base_col.rgb, secondary_color.rgb * split_luma, 0.45 * fx_gate);
+    }
 
-    float scan = 1.0 - scanline_intensity * (0.5 + 0.5 * sin(FRAGCOORD.y * 2.1));
-    col *= scan;
+    // 1. Scanline Sweep: CRT raster lines + slow rolling beam
+    if (enable_scanline && crt_strength > 0.001) {
+        float raster = sin(uv.y * 720.0) * 0.5 + 0.5;
+        float beam = smoothstep(0.92, 1.0, sin((uv.y - TIME * 0.18) * 6.28318));
+        float scan_mask = mix(1.0, 0.84 + 0.16 * raster, crt_strength);
+        base_col.rgb *= scan_mask;
+        base_col.rgb += mix(primary_color.rgb, secondary_color.rgb, 0.5) * beam * 0.04 * crt_strength * (0.4 + 0.6 * active_impulse);
+    }
 
-    vec2 centered = uv * 2.0 - 1.0;
-    float vig = 1.0 - dot(centered, centered) * (vignette_strength * 0.45);
-    col *= clamp(vig, 0.45, 1.0);
+    // 2. Phosphor Radiation: low-cost radial background glow
+    if (enable_radiation && crt_strength > 0.001) {
+        vec2 centered = uv - vec2(0.5);
+        float radial = max(0.0, 1.0 - dot(centered, centered) * 2.2);
+        vec3 rad_tint = mix(primary_color.rgb, secondary_color.rgb, 0.35 + 0.35 * active_impulse);
+        base_col.rgb += rad_tint * radial * (0.025 * crt_strength + 0.035 * fx_gate * pulse_strength);
+    }
 
-    COLOR = vec4(col, 1.0);
+    COLOR = base_col;
 }
