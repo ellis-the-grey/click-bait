@@ -133,3 +133,40 @@ func _save_locale(code: String) -> void:
     cfg.load(SETTINGS_PATH)
     cfg.set_value("i18n", "locale", code)
     cfg.save(SETTINGS_PATH)
+
+var _ui_font: Font = null
+
+
+func get_ui_font() -> Font:
+    if _ui_font != null:
+        return _ui_font
+    var loaded: Array[Font] = []
+    var dir: DirAccess = DirAccess.open("res://fonts")
+    if dir != null:
+        dir.list_dir_begin()
+        var fname: String = dir.get_next()
+        while not fname.is_empty():
+            if not dir.current_is_dir():
+                var lower: String = fname.to_lower()
+                if lower.ends_with(".ttf") or lower.ends_with(".otf"):
+                    var res: Resource = load("res://fonts/" + fname)
+                    if res is Font:
+                        loaded.append(res as Font)
+            fname = dir.get_next()
+        dir.list_dir_end()
+    if loaded.is_empty():
+        _ui_font = ThemeDB.fallback_font
+        return _ui_font
+    var primary: Font = loaded[0]
+    if primary is FontFile:
+        var ff: FontFile = primary.duplicate() as FontFile
+        var chain: Array[Font] = []
+        for i: int in range(1, loaded.size()):
+            chain.append(loaded[i])
+        if ThemeDB.fallback_font != null:
+            chain.append(ThemeDB.fallback_font)
+        ff.fallbacks = chain
+        _ui_font = ff
+    else:
+        _ui_font = primary
+    return _ui_font

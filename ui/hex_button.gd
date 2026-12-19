@@ -197,7 +197,7 @@ func _draw() -> void:
 		inner_col.a *= 0.65
 		draw_polyline(_inner_closed, inner_col, 1.4, true)
 
-	var font: Font = ThemeDB.fallback_font
+	var font: Font = LocaleManager.get_ui_font()
 	if font == null:
 		return
 
