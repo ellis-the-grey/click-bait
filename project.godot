@@ -31,5 +31,6 @@ window/handheld/orientation=1
 environment/defaults/default_clear_color=Color(0.0196078, 0.0392157, 0.0235294, 1)
 
 [autoload]
+ThemeManager="*res://services/theme_manager.gd"
 
 LocaleManager="*res://i18n/locale_manager.gd"
