@@ -1,13 +1,6 @@
 extends CanvasLayer
 class_name OptionsDrawer
 
-## Decoupled Options Drawer:
-## - Master Prioritize Performance toggle & Subtle Animations switch
-## - Glitch Trigger Mode (OFF / TOUCH_ONLY / CONTINUOUS) + 4 independent math glitch toggles
-## - 16 Theme Slots (8 Factory + 8 User-Editable Dual-Color slots)
-## - Explicit Language Picker (10 Supported + Arabic WIP) with live Endonym + Motto preview
-## - Toggle for AgentObserver Performance & Telemetry HUD
-
 signal closed()
 signal locale_selected(code: String)
 
@@ -19,9 +12,12 @@ var _perf_check: CheckButton
 var _anim_check: CheckButton
 var _debug_check: CheckButton
 var _glitch_mode_opt: OptionButton
+var _periodic_row: HBoxContainer
+var _periodic_sec_opt: OptionButton
+var _periodic_pct_opt: OptionButton
 var _glitch_checks: Dictionary = {}
 
-var _theme_list: VBoxContainer
+var _theme_grid: GridContainer
 var _theme_desc_label: Label
 var _custom_editor_box: VBoxContainer
 var _primary_picker: ColorPickerButton
@@ -76,10 +72,10 @@ func _build_ui() -> void:
 
     var margin: MarginContainer = MarginContainer.new()
     margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-    margin.add_theme_constant_override("margin_left", 20)
-    margin.add_theme_constant_override("margin_right", 20)
-    margin.add_theme_constant_override("margin_top", 28)
-    margin.add_theme_constant_override("margin_bottom", 28)
+    margin.add_theme_constant_override("margin_left", 16)
+    margin.add_theme_constant_override("margin_right", 16)
+    margin.add_theme_constant_override("margin_top", 24)
+    margin.add_theme_constant_override("margin_bottom", 24)
     add_child(margin)
 
     _panel = PanelContainer.new()
@@ -89,7 +85,6 @@ func _build_ui() -> void:
     root_vbox.add_theme_constant_override("separation", 10)
     _panel.add_child(root_vbox)
 
-    # Header bar
     var header: HBoxContainer = HBoxContainer.new()
     root_vbox.add_child(header)
 
@@ -115,7 +110,7 @@ func _build_ui() -> void:
     body.add_theme_constant_override("separation", 12)
     scroll.add_child(body)
 
-    # --- SECTION 1: PERFORMANCE & DEBUG OVERLAY ---
+    # --- SECTION 1: PERFORMANCE & DIAGNOSTICS ---
     var perf_hdr: Label = Label.new()
     perf_hdr.text = "1. PERFORMANCE & DIAGNOSTICS"
     body.add_child(perf_hdr)
@@ -151,11 +146,37 @@ func _build_ui() -> void:
 
     _glitch_mode_opt = OptionButton.new()
     _glitch_mode_opt.add_item("Off", 0)
-    _glitch_mode_opt.add_item("On Touch / Tap Only (Recommended)", 1)
-    _glitch_mode_opt.add_item("Continuous During Use", 2)
+    _glitch_mode_opt.add_item("On Touch / Tap Only", 1)
+    _glitch_mode_opt.add_item("Periodic (Prime Interval)", 2)
+    _glitch_mode_opt.add_item("Continuous (Dev Mode)", 3)
     _glitch_mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _glitch_mode_opt.item_selected.connect(_on_glitch_mode_selected)
     mode_row.add_child(_glitch_mode_opt)
+
+    _periodic_row = HBoxContainer.new()
+    _periodic_row.add_theme_constant_override("separation", 10)
+    _periodic_row.visible = false
+    body.add_child(_periodic_row)
+
+    var sec_lbl: Label = Label.new()
+    sec_lbl.text = "Every:"
+    _periodic_row.add_child(sec_lbl)
+
+    _periodic_sec_opt = OptionButton.new()
+    for s: int in [2, 3, 5, 7, 11, 13, 17]:
+        _periodic_sec_opt.add_item("%ds" % s, s)
+    _periodic_sec_opt.item_selected.connect(_on_periodic_sec_selected)
+    _periodic_row.add_child(_periodic_sec_opt)
+
+    var pct_lbl: Label = Label.new()
+    pct_lbl.text = "Trigger Chance:"
+    _periodic_row.add_child(pct_lbl)
+
+    _periodic_pct_opt = OptionButton.new()
+    for pct: int in [25, 33, 50, 67, 75, 100]:
+        _periodic_pct_opt.add_item("%d%%" % pct, pct)
+    _periodic_pct_opt.item_selected.connect(_on_periodic_pct_selected)
+    _periodic_row.add_child(_periodic_pct_opt)
 
     var glitch_defs: Array[Array] = [
         ["scanline", "Scanline Sweep (Animated CRT raster beam)"],
@@ -173,18 +194,20 @@ func _build_ui() -> void:
 
     body.add_child(HSeparator.new())
 
-    # --- SECTION 3: 16 DUAL-COLOR THEME SLOTS ---
+    # --- SECTION 3: 4x4 DUAL-COLOR THEME GRID ---
     var theme_hdr: Label = Label.new()
-    theme_hdr.text = "3. DUAL-COLOR THEMES (8 PRESETS + 8 CUSTOM)"
+    theme_hdr.text = "3. DUAL-COLOR THEMES (COLS 1-2: PRESETS | COLS 3-4: CUSTOM)"
     body.add_child(theme_hdr)
 
     _theme_desc_label = Label.new()
     _theme_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.add_child(_theme_desc_label)
 
-    _theme_list = VBoxContainer.new()
-    _theme_list.add_theme_constant_override("separation", 4)
-    body.add_child(_theme_list)
+    _theme_grid = GridContainer.new()
+    _theme_grid.columns = 4
+    _theme_grid.add_theme_constant_override("h_separation", 6)
+    _theme_grid.add_theme_constant_override("v_separation", 6)
+    body.add_child(_theme_grid)
 
     _custom_editor_box = VBoxContainer.new()
     _custom_editor_box.visible = false
@@ -286,6 +309,17 @@ func _refresh_state() -> void:
         _debug_check.set_pressed_no_signal(tm.debug_hud_enabled)
         _glitch_mode_opt.select(tm.glitch_mode)
 
+        var is_periodic: bool = (not tm.prioritize_performance) and (tm.glitch_mode == tm.GlitchTriggerMode.PERIODIC)
+        _periodic_row.visible = is_periodic
+        for i: int in range(_periodic_sec_opt.item_count):
+            if _periodic_sec_opt.get_item_id(i) == tm.periodic_seconds:
+                _periodic_sec_opt.select(i)
+                break
+        for i: int in range(_periodic_pct_opt.item_count):
+            if _periodic_pct_opt.get_item_id(i) == tm.periodic_chance_pct:
+                _periodic_pct_opt.select(i)
+                break
+
         var fx_disabled: bool = tm.prioritize_performance or tm.glitch_mode == tm.GlitchTriggerMode.OFF
         _anim_check.disabled = tm.prioritize_performance
         _glitch_mode_opt.disabled = tm.prioritize_performance
@@ -299,26 +333,33 @@ func _refresh_state() -> void:
             if cb is CheckButton:
                 (cb as CheckButton).disabled = fx_disabled
 
-        _rebuild_theme_buttons(tm)
+        _rebuild_theme_grid(tm)
 
     var active_code: String = _get_active_locale_code()
     _update_language_preview_for_code(active_code)
 
 
-func _rebuild_theme_buttons(tm: Node) -> void:
-    for child: Node in _theme_list.get_children():
+func _rebuild_theme_grid(tm: Node) -> void:
+    for child: Node in _theme_grid.get_children():
         child.queue_free()
 
-    var total: int = tm.get_total_slot_count()
-    for i: int in range(total):
-        var p: Dictionary = tm.get_preset(i)
-        var prefix: String = "[F%d] " % (i + 1) if i < 8 else "[C%d] " % (i - 7)
-        var btn: Button = Button.new()
-        btn.text = prefix + String(p.get("title", "Slot %d" % i))
-        btn.toggle_mode = true
-        btn.button_pressed = (i == tm.active_slot)
-        btn.pressed.connect(_on_theme_slot_pressed.bind(i))
-        _theme_list.add_child(btn)
+    # 4 rows x 4 columns:
+    # Cols 0 & 1 = Factory presets 0..7 (row * 2 + col)
+    # Cols 2 & 3 = Custom slots 8..15 (8 + row * 2 + (col - 2))
+    for row: int in range(4):
+        for col: int in range(4):
+            var slot_idx: int = (row * 2 + col) if col < 2 else (8 + row * 2 + (col - 2))
+            var p: Dictionary = tm.get_preset(slot_idx)
+            var tag: String = "F%d" % (slot_idx + 1) if slot_idx < 8 else "C%d" % (slot_idx - 7)
+            var btn: Button = Button.new()
+            btn.text = "%s: %s" % [tag, String(p.get("title", tag))]
+            btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            btn.clip_text = true
+            btn.add_theme_font_size_override("font_size", 11)
+            btn.toggle_mode = true
+            btn.button_pressed = (slot_idx == tm.active_slot)
+            btn.pressed.connect(_on_theme_slot_pressed.bind(slot_idx))
+            _theme_grid.add_child(btn)
 
     var active_preset: Dictionary = tm.get_preset()
     _theme_desc_label.text = "%s — %s" % [
@@ -400,6 +441,18 @@ func _on_glitch_mode_selected(index: int) -> void:
     var tm: Node = get_node_or_null("/root/ThemeManager")
     if tm != null:
         tm.set_glitch_mode(index)
+
+
+func _on_periodic_sec_selected(index: int) -> void:
+    var tm: Node = get_node_or_null("/root/ThemeManager")
+    if tm != null:
+        tm.set_periodic_seconds(_periodic_sec_opt.get_item_id(index))
+
+
+func _on_periodic_pct_selected(index: int) -> void:
+    var tm: Node = get_node_or_null("/root/ThemeManager")
+    if tm != null:
+        tm.set_periodic_chance_pct(_periodic_pct_opt.get_item_id(index))
 
 
 func _on_glitch_type_toggled(_pressed: bool, glitch_key: String) -> void:

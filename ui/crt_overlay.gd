@@ -2,7 +2,7 @@ extends CanvasLayer
 class_name CRTOverlay
 
 ## Full-screen CRT & 4-glitch post-process layer driven by ThemeManager.
-## Automatically disables _process() when Prioritize Performance is ON or no impulse is decaying.
+## Zero CPU polling when idle, in Periodic wait, or when Prioritize Performance is ON.
 
 const DECAY_RATE: float = 5.5
 
@@ -24,14 +24,27 @@ func _ready() -> void:
     _rect.material = _mat
     add_child(_rect)
 
-    if Engine.has_singleton("ThemeManager") or get_node_or_null("/root/ThemeManager") != null:
-        var tm: Node = get_node("/root/ThemeManager")
+    var tm: Node = get_node_or_null("/root/ThemeManager")
+    if tm != null:
         tm.theme_changed.connect(_sync_from_theme_manager)
         tm.display_settings_changed.connect(_sync_from_theme_manager)
         tm.glitch_impulse.connect(_on_glitch_impulse)
         _sync_from_theme_manager()
     else:
         set_process(false)
+
+
+func _apply_mask(tm: Node, mask: Dictionary) -> void:
+    if mask.is_empty():
+        _mat.set_shader_parameter("enable_scanline", tm.glitch_scanline_sweep)
+        _mat.set_shader_parameter("enable_radiation", tm.glitch_radiation_glow)
+        _mat.set_shader_parameter("enable_chromatic", tm.glitch_chromatic_split)
+        _mat.set_shader_parameter("enable_jitter", tm.glitch_vector_jitter)
+    else:
+        _mat.set_shader_parameter("enable_scanline", bool(mask.get("scanline", false)))
+        _mat.set_shader_parameter("enable_radiation", bool(mask.get("radiation", false)))
+        _mat.set_shader_parameter("enable_chromatic", bool(mask.get("chromatic", false)))
+        _mat.set_shader_parameter("enable_jitter", bool(mask.get("jitter", false)))
 
 
 func _sync_from_theme_manager() -> void:
@@ -51,10 +64,7 @@ func _sync_from_theme_manager() -> void:
     _mat.set_shader_parameter("crt_strength", tm.get_crt_strength())
     _mat.set_shader_parameter("glitch_strength", tm.get_glitch_strength())
     _mat.set_shader_parameter("pulse_strength", tm.get_pulse_strength())
-    _mat.set_shader_parameter("enable_scanline", tm.glitch_scanline_sweep)
-    _mat.set_shader_parameter("enable_radiation", tm.glitch_radiation_glow)
-    _mat.set_shader_parameter("enable_chromatic", tm.glitch_chromatic_split)
-    _mat.set_shader_parameter("enable_jitter", tm.glitch_vector_jitter)
+    _apply_mask(tm, {})
 
     if tm.glitch_mode == tm.GlitchTriggerMode.CONTINUOUS and tm.get_active_glitch_count() > 0:
         _impulse = 0.65
@@ -66,12 +76,13 @@ func _sync_from_theme_manager() -> void:
         set_process(false)
 
 
-func _on_glitch_impulse(intensity: float) -> void:
+func _on_glitch_impulse(intensity: float, active_mask: Dictionary) -> void:
     var tm: Node = get_node_or_null("/root/ThemeManager")
     if tm == null or tm.prioritize_performance:
         return
     if tm.glitch_mode == tm.GlitchTriggerMode.OFF:
         return
+    _apply_mask(tm, active_mask)
     _impulse = maxf(_impulse, intensity)
     _mat.set_shader_parameter("active_impulse", _impulse)
     set_process(true)
@@ -80,6 +91,7 @@ func _on_glitch_impulse(intensity: float) -> void:
 func _process(delta: float) -> void:
     var tm: Node = get_node_or_null("/root/ThemeManager")
     if tm != null and tm.glitch_mode == tm.GlitchTriggerMode.CONTINUOUS:
+        _apply_mask(tm, {})
         _impulse = 0.65
         _mat.set_shader_parameter("active_impulse", _impulse)
         set_process(false)

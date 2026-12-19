@@ -2,7 +2,7 @@ extends CanvasLayer
 class_name AgentObserver
 
 ## Lightweight, decoupled Performance & Agent Telemetry HUD.
-## Completely disables _process() when hidden so idle/gameplay overhead is zero.
+## Sits on layer 15 (below OptionsDrawer at 20) and ignores all mouse/touch input.
 
 const REFRESH_INTERVAL_SEC: float = 0.25
 
@@ -14,7 +14,7 @@ var _last_agent_status: String = "IDLE // Branch: main | Ready"
 
 
 func _ready() -> void:
-    layer = 30
+    layer = 15
     _build_ui()
 
     var tm: Node = get_node_or_null("/root/ThemeManager")
@@ -30,23 +30,26 @@ func _ready() -> void:
 func _build_ui() -> void:
     _panel = PanelContainer.new()
     _panel.anchor_left = 0.02
-    _panel.anchor_top = 0.015
+    _panel.anchor_top = 0.085
     _panel.anchor_right = 0.98
-    _panel.offset_bottom = 92.0
+    _panel.offset_bottom = 148.0
     _panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(_panel)
 
     var vbox: VBoxContainer = VBoxContainer.new()
     vbox.add_theme_constant_override("separation", 2)
+    vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _panel.add_child(vbox)
 
     _perf_label = Label.new()
     _perf_label.add_theme_font_size_override("font_size", 12)
+    _perf_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     vbox.add_child(_perf_label)
 
     _agent_label = Label.new()
     _agent_label.add_theme_font_size_override("font_size", 11)
     _agent_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    _agent_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     vbox.add_child(_agent_label)
 
 
@@ -56,7 +59,19 @@ func _sync_visibility() -> void:
     visible = enabled
     set_process(enabled)
     if enabled:
+        _sync_colors(tm)
         _refresh_metrics()
+
+
+func _sync_colors(tm: Node) -> void:
+    if tm == null:
+        return
+    var p: Color = tm.get_primary_color().lightened(0.20)
+    var s: Color = tm.get_secondary_color().lightened(0.20)
+    if _perf_label != null:
+        _perf_label.add_theme_color_override("font_color", p)
+    if _agent_label != null:
+        _agent_label.add_theme_color_override("font_color", s)
 
 
 func set_agent_snapshot(status_text: String) -> void:

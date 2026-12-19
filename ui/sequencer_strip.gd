@@ -29,6 +29,11 @@ func _ready() -> void:
         chain_router.pattern_changed.connect(_refresh_all)
     LocaleManager.locale_changed.connect(func(_code: String) -> void: _refresh_all())
 
+    var tm: Node = get_node_or_null("/root/ThemeManager")
+    if tm != null:
+        tm.theme_changed.connect(_refresh_all)
+        tm.display_settings_changed.connect(_refresh_all)
+
     resized.connect(_layout_all)
     _rebuild_steps()
     _refresh_all()
@@ -149,6 +154,14 @@ func _refresh_all() -> void:
     if _step_hexes.size() != bank.step_count:
         _rebuild_steps()
 
+    var tm: Node = get_node_or_null("/root/ThemeManager")
+    var primary_col: Color = tm.get_primary_color() if tm != null else Color(0.20, 1.0, 0.40, 0.92)
+    var secondary_col: Color = tm.get_secondary_color() if tm != null else Color(0.45, 1.0, 0.55, 1.0)
+
+    var hdr_col: Color = primary_col.lightened(0.15)
+    hdr_col.a = 0.90
+    _header_label.add_theme_color_override("font_color", hdr_col)
+
     var status: String = LocaleManager.t("active", "ACTIVE") if bank.enabled else LocaleManager.t("bypassed", "BYPASSED")
     _header_label.text = "%s %s  |  %d %s  @  %s  (%s)" % [
         LocaleManager.t("bank", "BANK"),
@@ -189,13 +202,22 @@ func _refresh_all() -> void:
         match voice:
             BankState.VoiceSlot.OFF:
                 cell.secondary_text = "---"
-                cell.line_color = Color(0.15, 0.55, 0.25, 0.8)
+                var off_col: Color = primary_col.darkened(0.45)
+                off_col.a = 0.72
+                cell.line_color = off_col
+                cell.accent_color = secondary_col.darkened(0.45)
             BankState.VoiceSlot.SOUND_A:
                 cell.secondary_text = LocaleManager.t("snd_a", "SND A")
-                cell.line_color = Color(0.45, 1.0, 0.55, 1.0)
+                var snd_a_col: Color = secondary_col.lightened(0.12)
+                snd_a_col.a = 1.0
+                cell.line_color = snd_a_col
+                cell.accent_color = primary_col
             BankState.VoiceSlot.SOUND_B:
                 cell.secondary_text = LocaleManager.t("snd_b", "SND B")
-                cell.line_color = Color(0.18, 0.88, 0.36, 0.92)
+                var snd_b_col: Color = primary_col
+                snd_b_col.a = 0.92
+                cell.line_color = snd_b_col
+                cell.accent_color = secondary_col
 
 
 func _on_step_left_tap(step_idx: int) -> void:

@@ -77,5 +77,5 @@ layer = 20
 script = ExtResource("7_options")
 
 [node name="AgentObserver" type="CanvasLayer" parent="."]
-layer = 30
+layer = 15
 script = ExtResource("8_observer")
