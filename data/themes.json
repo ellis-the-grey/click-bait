@@ -1,84 +1,84 @@
 {
-    "factory_presets": [
-        {
-            "id": "cathode_cadence",
-            "title": "Cathode Cadence",
-            "description": "Pure monochrome phosphor. Zero color split, maximum pocket.",
-            "primary_hex": "#33FF66",
-            "secondary_hex": "#33FF66",
-            "crt_strength": 0.65,
-            "glitch_strength": 0.35,
-            "pulse_strength": 0.80
-        },
-        {
-            "id": "synthwave_syncopation",
-            "title": "Synthwave Syncopation",
-            "description": "Electric violet grid with hot-pink pulse bursts from an '84 arcade.",
-            "primary_hex": "#B829FF",
-            "secondary_hex": "#FF2A85",
-            "crt_strength": 0.70,
-            "glitch_strength": 0.65,
-            "pulse_strength": 0.95
-        },
-        {
-            "id": "tube_tone",
-            "title": "Tube Tone",
-            "description": "Warm vacuum-tube gold that scorches burnt orange on every downbeat.",
-            "primary_hex": "#FFB000",
-            "secondary_hex": "#FF6A00",
-            "crt_strength": 0.60,
-            "glitch_strength": 0.40,
-            "pulse_strength": 0.85
-        },
-        {
-            "id": "sub_zero_subdivisions",
-            "title": "Sub-Zero Subdivisions",
-            "description": "Ice-cold cyan vectors with deep cobalt inner rings for razor-sharp timing.",
-            "primary_hex": "#00F0FF",
-            "secondary_hex": "#0066FF",
-            "crt_strength": 0.55,
-            "glitch_strength": 0.45,
-            "pulse_strength": 0.90
-        },
-        {
-            "id": "solar_shred",
-            "title": "Solar Shred",
-            "description": "High-voltage coral lines flashing solar gold when the bar turns over.",
-            "primary_hex": "#FF5E3A",
-            "secondary_hex": "#FFD500",
-            "crt_strength": 0.60,
-            "glitch_strength": 0.55,
-            "pulse_strength": 0.95
-        },
-        {
-            "id": "acid_arpeggio",
-            "title": "Acid Arpeggio",
-            "description": "Toxic lime geometry over seafoam rings built for odd-meter experiments.",
-            "primary_hex": "#A6FF00",
-            "secondary_hex": "#00E5A8",
-            "crt_strength": 0.65,
-            "glitch_strength": 0.70,
-            "pulse_strength": 0.90
-        },
-        {
-            "id": "redline_rhythm",
-            "title": "Redline Rhythm",
-            "description": "Low-glare crimson stealth mode for late-night woodshedding.",
-            "primary_hex": "#FF2244",
-            "secondary_hex": "#FF8899",
-            "crt_strength": 0.50,
-            "glitch_strength": 0.30,
-            "pulse_strength": 0.75
-        },
-        {
-            "id": "ivory_intervals",
-            "title": "Ivory Intervals",
-            "description": "Crisp ivory vectors with frosty glacier accents—clean and high-contrast.",
-            "primary_hex": "#F4F8FA",
-            "secondary_hex": "#7EC8E3",
-            "crt_strength": 0.35,
-            "glitch_strength": 0.25,
-            "pulse_strength": 0.80
-        }
-    ]
+	"factory_presets": [
+		{
+			"id": "cathode_cadence",
+			"title": "CRT",
+			"description": "Pure monochrome phosphor. Zero color split",
+   			"primary_hex": "#E6FF1A",
+  			"secondary_hex": "#D4F500",
+			"crt_strength": 0.65,
+			"glitch_strength": 0.35,
+			"pulse_strength": 0.80
+		},
+		{
+			"id": "synthwave_syncopation",
+			"title": "Syncwave",
+			"description": "Electric violet grid with hot-pink pulse",
+			"primary_hex": "#B829FF",
+			"secondary_hex": "#FF2A85",
+			"crt_strength": 0.70,
+			"glitch_strength": 0.45,
+			"pulse_strength": 0.55
+		},
+		{
+			"id": "tube_tone",
+			"title": "Totally Tubular",
+			"description": "Warm vacuum-tube gold that scorches",
+			"primary_hex": "#FFB000",
+			"secondary_hex": "#FF6A00",
+			"crt_strength": 0.90,
+			"glitch_strength": 0.60,
+			"pulse_strength": 0.85
+		},
+		{
+			"id": "sub_zero_subdivisions",
+			"title": "Sub-Zero Wins",
+			"description": "Ice-cold cyan vectors with cobalt rings",
+			"primary_hex": "#00F0FF",
+			"secondary_hex": "#0066FF",
+			"crt_strength": 0.55,
+			"glitch_strength": 0.45,
+			"pulse_strength": 0.90
+		},
+		{
+			"id": "solar_shred",
+			"title": "Solaire",
+			"description": "High-voltage coral lines flashing",
+			"primary_hex": "#FF5E3A",
+			"secondary_hex": "#FFD500",
+			"crt_strength": 0.60,
+			"glitch_strength": 0.55,
+			"pulse_strength": 0.95
+		},
+		{
+			"id": "acid_arpeggio",
+			"title": "Acidic Arpeggio",
+			"description": "Toxic lime geometry over seafoam rings",
+			"primary_hex": "#A6FF00",
+			"secondary_hex": "#00E5A8",
+			"crt_strength": 0.65,
+			"glitch_strength": 0.60,
+			"pulse_strength": 0.80
+		},
+		{
+			"id": "redline_rhythm",
+			"title": "Redline Rhythm",
+			"description": "Low-glare crimson stealth mode",
+			"primary_hex": "#FF2244",
+			"secondary_hex": "#FF8899",
+			"crt_strength": 0.50,
+			"glitch_strength": 0.30,
+			"pulse_strength": 0.75
+		},
+		{
+			"id": "ivory_intervals",
+			"title": "Ivory Intervals",
+			"description": "Crisp ivory vectors with frosty accents",
+			"primary_hex": "#F4F8FA",
+			"secondary_hex": "#7EC8E3",
+			"crt_strength": 0.98,
+			"glitch_strength": 0.15,
+			"pulse_strength": 0.90
+		}
+	]
 }

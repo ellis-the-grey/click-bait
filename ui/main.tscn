@@ -1,15 +1,15 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://ct16h5vxdlhjs"]
 
-[ext_resource type="Script" path="res://core/tick_engine.gd" id="1_tick"]
-[ext_resource type="Script" path="res://core/click_player.gd" id="2_click"]
-[ext_resource type="Script" path="res://interpreter/chain_router.gd" id="3_router"]
-[ext_resource type="Script" path="res://ui/hex_bloom.gd" id="4_bloom"]
-[ext_resource type="Script" path="res://ui/sequencer_strip.gd" id="5_seq"]
-[ext_resource type="Script" path="res://ui/crt_overlay.gd" id="6_crt_overlay"]
-[ext_resource type="Script" path="res://ui/options_drawer.gd" id="7_options"]
-[ext_resource type="Script" path="res://ui/agent_observer.gd" id="8_observer"]
+[ext_resource type="Script" uid="uid://fc01jbd5bo5" path="res://core/tick_engine.gd" id="1_tick"]
+[ext_resource type="Script" uid="uid://d1edw11n5qp5p" path="res://core/click_player.gd" id="2_click"]
+[ext_resource type="Script" uid="uid://cuhf33kkkhug3" path="res://interpreter/chain_router.gd" id="3_router"]
+[ext_resource type="Script" uid="uid://dhwvicoadvvh7" path="res://ui/hex_bloom.gd" id="4_bloom"]
+[ext_resource type="Script" uid="uid://dn5sfqbepcxty" path="res://ui/sequencer_strip.gd" id="5_seq"]
+[ext_resource type="Script" uid="uid://c4mk7dstvq8cj" path="res://ui/crt_overlay.gd" id="6_crt_overlay"]
+[ext_resource type="Script" uid="uid://cr7seh4pg6wds" path="res://ui/options_drawer.gd" id="7_options"]
+[ext_resource type="Script" uid="uid://dxka2a4wubwsx" path="res://ui/agent_observer.gd" id="8_observer"]
 
-[node name="Main" type="Control"]
+[node name="Main" type="Control" unique_id=902130322]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,7 +17,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1622955946]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,18 +27,18 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0196078, 0.0392157, 0.0235294, 1)
 
-[node name="TickEngine" type="Node" parent="."]
+[node name="TickEngine" type="Node" parent="." unique_id=1535907618]
 script = ExtResource("1_tick")
 
-[node name="ClickPlayer" type="Node" parent="."]
+[node name="ClickPlayer" type="Node" parent="." unique_id=1983157004]
 script = ExtResource("2_click")
 
-[node name="ChainRouter" type="Node" parent="." node_paths=PackedStringArray("tick_engine", "click_player")]
+[node name="ChainRouter" type="Node" parent="." unique_id=986859232 node_paths=PackedStringArray("tick_engine", "click_player")]
 script = ExtResource("3_router")
 tick_engine = NodePath("../TickEngine")
 click_player = NodePath("../ClickPlayer")
 
-[node name="HexBloom" type="Control" parent="." node_paths=PackedStringArray("tick_engine", "click_player", "chain_router", "sequencer_strip", "options_drawer", "agent_observer", "background_rect")]
+[node name="HexBloom" type="Control" parent="." unique_id=1253385241 node_paths=PackedStringArray("tick_engine", "click_player", "chain_router", "sequencer_strip", "options_drawer", "agent_observer", "background_rect")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +55,7 @@ options_drawer = NodePath("../OptionsDrawer")
 agent_observer = NodePath("../AgentObserver")
 background_rect = NodePath("../Background")
 
-[node name="SequencerStrip" type="Control" parent="." node_paths=PackedStringArray("chain_router")]
+[node name="SequencerStrip" type="Control" parent="." unique_id=857115302 node_paths=PackedStringArray("chain_router")]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -68,14 +68,14 @@ mouse_filter = 2
 script = ExtResource("5_seq")
 chain_router = NodePath("../ChainRouter")
 
-[node name="CRTLayer" type="CanvasLayer" parent="."]
+[node name="CRTLayer" type="CanvasLayer" parent="." unique_id=1196030947]
 layer = 10
 script = ExtResource("6_crt_overlay")
 
-[node name="OptionsDrawer" type="CanvasLayer" parent="."]
+[node name="OptionsDrawer" type="CanvasLayer" parent="." unique_id=467179107]
 layer = 20
 script = ExtResource("7_options")
 
-[node name="AgentObserver" type="CanvasLayer" parent="."]
+[node name="AgentObserver" type="CanvasLayer" parent="." unique_id=1075747366]
 layer = 15
 script = ExtResource("8_observer")

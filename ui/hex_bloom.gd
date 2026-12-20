@@ -1,8 +1,8 @@
 class_name HexBloom
 extends Control
 
-## Synaptic Hexagon UI controller: center hex collapses (R=160 -> R=76) and springs
-## 6 option petals (R=68) outward along edge normals with an exact 18px synapse gap.
+## Synaptic Hexagon UI controller: center hex collapses (R=218 -> R=82) and springs
+## 6 option petals (R=76) outward along edge normals with a 10px synapse gap.
 
 @export var tick_engine: TickEngine
 @export var click_player: ClickPlayer
@@ -12,10 +12,10 @@ extends Control
 @export var agent_observer: AgentObserver
 @export var background_rect: ColorRect
 
-const COLLAPSED_RADIUS: float = 160.0
-const EXPANDED_CENTER_RADIUS: float = 76.0
-const PETAL_RADIUS: float = 68.0
-const SYNAPSE_GAP: float = 18.0
+const COLLAPSED_RADIUS: float = 248.0
+const EXPANDED_CENTER_RADIUS: float = 100.0
+const PETAL_RADIUS: float = 88.0
+const SYNAPSE_GAP: float = 8.0
 const PETAL_ANGLES_DEG: Array[float] = [270.0, 330.0, 30.0, 90.0, 150.0, 210.0]
 
 enum DrawerMode { NONE, BPM, BANK_A, BANK_B, VOICES }
@@ -91,7 +91,7 @@ func _build_ui() -> void:
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_override("font", ui_font)
-	_status_label.add_theme_font_size_override("font_size", 16)
+	_status_label.add_theme_font_size_override("font_size", 20)
 	_status_label.add_theme_color_override("font_color", Color(0.22, 0.95, 0.42, 0.85))
 	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_status_label)
@@ -99,16 +99,16 @@ func _build_ui() -> void:
 	_wip_label = Label.new()
 	_wip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wip_label.add_theme_font_override("font", ui_font)
-	_wip_label.add_theme_font_size_override("font_size", 13)
+	_wip_label.add_theme_font_size_override("font_size", 15)
 	_wip_label.add_theme_color_override("font_color", Color(0.65, 1.0, 0.45, 0.9))
 	_wip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wip_label.visible = false
 	add_child(_wip_label)
 
 	_options_btn = HexButton.new()
-	_options_btn.radius = 34.0
-	_options_btn.primary_font_size = 12
-	_options_btn.secondary_font_size = 9
+	_options_btn.radius = 66.0
+	_options_btn.primary_font_size = 20
+	_options_btn.secondary_font_size = 14
 	_options_btn.primary_text = "OPT"
 	_options_btn.secondary_text = "FX/UI"
 	_options_btn.show_inner_ring = true
@@ -116,17 +116,17 @@ func _build_ui() -> void:
 	add_child(_options_btn)
 
 	_lang_btn = HexButton.new()
-	_lang_btn.radius = 34.0
-	_lang_btn.primary_font_size = 12
-	_lang_btn.secondary_font_size = 9
+	_lang_btn.radius = 66.0
+	_lang_btn.primary_font_size = 20
+	_lang_btn.secondary_font_size = 14
 	_lang_btn.pressed.connect(_on_lang_pressed)
 	add_child(_lang_btn)
 
 	_center_hex = HexButton.new()
 	_center_hex.radius = COLLAPSED_RADIUS
-	_center_hex.line_width = 2.8
-	_center_hex.primary_font_size = 34
-	_center_hex.secondary_font_size = 14
+	_center_hex.line_width = 3.4
+	_center_hex.primary_font_size = 48
+	_center_hex.secondary_font_size = 19
 	_center_hex.show_inner_ring = true
 	_center_hex.pressed.connect(_toggle_bloom)
 	_center_hex.right_clicked.connect(_on_play_pressed)
@@ -175,8 +175,8 @@ func _make_petal(p_text: String, s_text: String) -> HexButton:
 	p.radius = PETAL_RADIUS
 	p.primary_text = p_text
 	p.secondary_text = s_text
-	p.primary_font_size = 18
-	p.secondary_font_size = 11
+	p.primary_font_size = 24
+	p.secondary_font_size = 14
 	add_child(p)
 	return p
 
@@ -196,11 +196,11 @@ func _build_bpm_drawer() -> void:
 	]
 	for item: Array in specs:
 		var b: HexButton = HexButton.new()
-		b.radius = 46.0 if item[0] == "TAP" else 38.0
+		b.radius = 54.0 if item[0] == "TAP" else 44.0
 		b.primary_text = String(item[0])
 		b.secondary_text = String(item[1])
-		b.primary_font_size = 17
-		b.secondary_font_size = 10
+		b.primary_font_size = 22
+		b.secondary_font_size = 13
 		var delta_bpm: float = float(item[2])
 		if is_zero_approx(delta_bpm):
 			b.show_inner_ring = true
@@ -210,7 +210,6 @@ func _build_bpm_drawer() -> void:
 		_bpm_drawer.add_child(b)
 		_bpm_buttons.append(b)
 
-
 func _build_voices_drawer() -> void:
 	_voices_drawer = Control.new()
 	_voices_drawer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -218,17 +217,17 @@ func _build_voices_drawer() -> void:
 	add_child(_voices_drawer)
 
 	_btn_voice_a = HexButton.new()
-	_btn_voice_a.radius = 62.0
-	_btn_voice_a.primary_font_size = 18
-	_btn_voice_a.secondary_font_size = 12
+	_btn_voice_a.radius = 70.0
+	_btn_voice_a.primary_font_size = 22
+	_btn_voice_a.secondary_font_size = 13
 	_btn_voice_a.show_inner_ring = true
 	_btn_voice_a.pressed.connect(_on_cycle_voice_a)
 	_voices_drawer.add_child(_btn_voice_a)
 
 	_btn_voice_b = HexButton.new()
-	_btn_voice_b.radius = 62.0
-	_btn_voice_b.primary_font_size = 18
-	_btn_voice_b.secondary_font_size = 12
+	_btn_voice_b.radius = 70.0
+	_btn_voice_b.primary_font_size = 22
+	_btn_voice_b.secondary_font_size = 13
 	_btn_voice_b.pressed.connect(_on_cycle_voice_b)
 	_voices_drawer.add_child(_btn_voice_b)
 
@@ -280,7 +279,8 @@ func _sync_theme_colors() -> void:
 func _get_bloom_center() -> Vector2:
 	var w: float = maxf(size.x, 720.0)
 	var h: float = maxf(size.y, 1280.0)
-	var cy: float = minf(h * 0.36, 440.0) if _is_expanded else h * 0.46
+	var bottom_pad: float = HexButton.apothem(PETAL_RADIUS) + 148.0 if _is_expanded else COLLAPSED_RADIUS + 128.0
+	var cy: float = minf(h * 0.61, h - bottom_pad)
 	return Vector2(w * 0.5, cy)
 
 
@@ -301,8 +301,13 @@ func _layout_static() -> void:
 	_wip_label.position = Vector2(0.0, 68.0)
 	_wip_label.size = Vector2(w, 22.0)
 
-	_options_btn.center_pos = Vector2(54.0, 56.0)
-	_lang_btn.center_pos = Vector2(w - 54.0, 56.0)
+	_options_btn.center_pos = Vector2(82.0, 82.0)
+	_lang_btn.center_pos = Vector2(w - 82.0, 82.0)
+
+	if sequencer_strip != null:
+		var strip_w: float = w - 48.0
+		sequencer_strip.position = Vector2((w - strip_w) * 0.5, 225.0)
+		sequencer_strip.size = Vector2(strip_w, 410.0)
 
 	var origin: Vector2 = _get_bloom_center()
 	_center_hex.center_pos = origin
@@ -313,13 +318,13 @@ func _layout_static() -> void:
 		for petal: HexButton in _petals:
 			petal.center_pos = origin
 
-	var drawer_y: float = maxf(h - 260.0, 820.0)
-	var bpm_xs: Array[float] = [-206.0, -110.0, 0.0, 110.0, 206.0]
+	var drawer_y: float = maxf(h - 110.0, 1165.0)
+	var bpm_xs: Array[float] = [-184.0, -98.0, 0.0, 98.0, 184.0]
 	for i: int in range(_bpm_buttons.size()):
 		_bpm_buttons[i].center_pos = Vector2(cx + bpm_xs[i], drawer_y)
 
-	_btn_voice_a.center_pos = Vector2(cx - 96.0, drawer_y)
-	_btn_voice_b.center_pos = Vector2(cx + 96.0, drawer_y)
+	_btn_voice_a.center_pos = Vector2(cx - 114.0, drawer_y)
+	_btn_voice_b.center_pos = Vector2(cx + 114.0, drawer_y)
 
 
 func _toggle_bloom() -> void:
@@ -331,15 +336,15 @@ func _toggle_bloom() -> void:
 	_bloom_tween = create_tween().set_parallel(true)
 
 	if _is_expanded:
-		_center_hex.primary_font_size = 22
-		_center_hex.secondary_font_size = 11
+		_center_hex.primary_font_size = 30
+		_center_hex.secondary_font_size = 14
 		_bloom_tween.tween_property(_center_hex, "radius", EXPANDED_CENTER_RADIUS, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_bloom_tween.tween_property(_center_hex, "center_pos", target_origin, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 		for i: int in range(_petals.size()):
 			var p: HexButton = _petals[i]
 			p.visible = true
-			p.radius = 16.0
+			p.radius = 30.0
 			p.center_pos = target_origin
 			p.modulate.a = 0.0
 			var dest: Vector2 = _get_petal_target(i, target_origin)
@@ -350,14 +355,14 @@ func _toggle_bloom() -> void:
 		_set_drawer(DrawerMode.BANK_A)
 	else:
 		_set_drawer(DrawerMode.NONE)
-		_center_hex.primary_font_size = 34
-		_center_hex.secondary_font_size = 14
+		_center_hex.primary_font_size = 48
+		_center_hex.secondary_font_size = 19
 		_bloom_tween.tween_property(_center_hex, "radius", COLLAPSED_RADIUS, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_bloom_tween.tween_property(_center_hex, "center_pos", target_origin, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 		for p: HexButton in _petals:
 			_bloom_tween.tween_property(p, "center_pos", target_origin, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			_bloom_tween.tween_property(p, "radius", 16.0, 0.20)
+			_bloom_tween.tween_property(p, "radius", 30.0, 0.20)
 			_bloom_tween.tween_property(p, "modulate:a", 0.0, 0.18)
 
 		_bloom_tween.chain().tween_callback(_hide_petals_if_collapsed)
