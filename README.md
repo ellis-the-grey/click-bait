@@ -1,6 +1,6 @@
-# El Tiempo (Working Codename: Click Bait)
+# El Tiempo (Working Codename: Literal Click Bait)
 
-An offline-first, open-source Godot 4 rhythm utility and practice sandbox by **earreverent** (`earreverent.com`). Features a drift-free 420-PPQ clock, Bank A/B mixed-meter chaining, blackout bar training windows, and a procedural green CRT hexagonal interface designed to be intuitive for both musicians and non-musicians.
+An offline-first, open-source Godot 4 rhythm utility and practice sandbox by **earreverent** (`earreverent.com`). Features a drift-free clock, Bank A/B mixed-meter chaining, blackout bar training windows, and a procedural green CRT hexagonal interface designed to be intuitive for both musicians and non-musicians.
 
 ## Philosophy & Distribution
 * **100% Offline:** Everything runs locally on your device. No internet connection, no accounts, no ads, and no tracking.
@@ -9,7 +9,7 @@ An offline-first, open-source Godot 4 rhythm utility and practice sandbox by **e
 * **External Resources:** Any links to outside guitar or theory tools are strictly external third-party websites unrelated to **earreverent**.
 
 ## Architecture
-* `core/` -- Drift-free 420-PPQ `TickEngine`, `BankState`, and pre-baked PCM `ClickPlayer`.
+* `core/` -- Drift-free `TickEngine`, `BankState`, and pre-baked PCM `ClickPlayer`.
 * `interpreter/` -- `ChainRouter` for Bank A/B mixed-meter routing and audible/visual/blackout bar cycles.
 * `ui/` -- Procedural hexagonal UI (`HexButton`, `HexBloom`, `SequencerStrip`).
 * `shaders/` -- Green phosphor CRT post-processing shader.
