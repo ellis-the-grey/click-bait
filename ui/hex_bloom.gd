@@ -1,25 +1,22 @@
 class_name HexBloom
 extends Control
 
-## Synaptic Hexagon UI controller: center hex collapses (R=160 -> R=76) and springs
-## 6 option petals (R=68) outward along edge normals with an exact 18px synapse gap.
+## Synaptic Hexagon UI controller: center hex collapses (R=218 -> R=82) and springs
+## 6 option petals (R=76) outward along edge normals with a 10px synapse gap.
 
 @export var tick_engine: TickEngine
 @export var click_player: ClickPlayer
 @export var chain_router: ChainRouter
 @export var sequencer_strip: SequencerStrip
-<<<<<<< Updated upstream
-=======
 @export var options_drawer: OptionsDrawer
 @export var agent_observer: AgentObserver
 @export var focus_view: FocusView
 @export var background_rect: ColorRect
->>>>>>> Stashed changes
 
-const COLLAPSED_RADIUS: float = 160.0
-const EXPANDED_CENTER_RADIUS: float = 76.0
-const PETAL_RADIUS: float = 68.0
-const SYNAPSE_GAP: float = 18.0
+const COLLAPSED_RADIUS: float = 248.0
+const EXPANDED_CENTER_RADIUS: float = 100.0
+const PETAL_RADIUS: float = 88.0
+const SYNAPSE_GAP: float = 8.0
 const PETAL_ANGLES_DEG: Array[float] = [270.0, 330.0, 30.0, 90.0, 150.0, 210.0]
 
 enum DrawerMode { NONE, BPM, BANK_A, BANK_B, VOICES }
@@ -30,6 +27,9 @@ var _bloom_tween: Tween
 var _drag_bpm_accum: float = 0.0
 
 var _status_label: Label
+var _wip_label: Label
+var _options_btn: HexButton
+var _lang_btn: HexButton
 var _center_hex: HexButton
 var _petals: Array[HexButton] = []
 
@@ -59,8 +59,6 @@ func _ready() -> void:
 		chain_router = get_node_or_null("../ChainRouter") as ChainRouter
 	if sequencer_strip == null:
 		sequencer_strip = get_node_or_null("../SequencerStrip") as SequencerStrip
-<<<<<<< Updated upstream
-=======
 	if options_drawer == null:
 		options_drawer = get_node_or_null("../OptionsDrawer") as OptionsDrawer
 	if agent_observer == null:
@@ -69,12 +67,12 @@ func _ready() -> void:
 		focus_view = get_node_or_null("../FocusView") as FocusView
 	if background_rect == null:
 		background_rect = get_node_or_null("../Background") as ColorRect
->>>>>>> Stashed changes
 
 	_build_ui()
 	_connect_engine_signals()
 	resized.connect(_layout_static)
 	_layout_static()
+	_sync_theme_colors()
 	_refresh_labels()
 
 	if sequencer_strip != null:
@@ -82,6 +80,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if focus_view != null and focus_view.visible:
+		return
 	if event is InputEventKey:
 		var key: InputEventKey = event as InputEventKey
 		if key.pressed and not key.echo and key.keycode == KEY_SPACE:
@@ -91,18 +91,47 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build_ui() -> void:
+	var ui_font: Font = LocaleManager.get_ui_font()
+
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_label.add_theme_font_size_override("font_size", 16)
+	_status_label.add_theme_font_override("font", ui_font)
+	_status_label.add_theme_font_size_override("font_size", 20)
 	_status_label.add_theme_color_override("font_color", Color(0.22, 0.95, 0.42, 0.85))
 	_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_status_label)
 
+	_wip_label = Label.new()
+	_wip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wip_label.add_theme_font_override("font", ui_font)
+	_wip_label.add_theme_font_size_override("font_size", 15)
+	_wip_label.add_theme_color_override("font_color", Color(0.65, 1.0, 0.45, 0.9))
+	_wip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wip_label.visible = false
+	add_child(_wip_label)
+
+	_options_btn = HexButton.new()
+	_options_btn.radius = 66.0
+	_options_btn.primary_font_size = 20
+	_options_btn.secondary_font_size = 14
+	_options_btn.primary_text = "OPT"
+	_options_btn.secondary_text = "FX/UI"
+	_options_btn.show_inner_ring = true
+	_options_btn.pressed.connect(_on_options_pressed)
+	add_child(_options_btn)
+
+	_lang_btn = HexButton.new()
+	_lang_btn.radius = 66.0
+	_lang_btn.primary_font_size = 20
+	_lang_btn.secondary_font_size = 14
+	_lang_btn.pressed.connect(_on_lang_pressed)
+	add_child(_lang_btn)
+
 	_center_hex = HexButton.new()
 	_center_hex.radius = COLLAPSED_RADIUS
-	_center_hex.line_width = 2.8
-	_center_hex.primary_font_size = 34
-	_center_hex.secondary_font_size = 14
+	_center_hex.line_width = 3.4
+	_center_hex.primary_font_size = 48
+	_center_hex.secondary_font_size = 19
 	_center_hex.show_inner_ring = true
 	_center_hex.pressed.connect(_toggle_bloom)
 	_center_hex.right_clicked.connect(_on_play_pressed)
@@ -114,7 +143,7 @@ func _build_ui() -> void:
 	_petal_bpm.dragged_y.connect(_on_bpm_dragged)
 	_petal_bpm.scrolled.connect(_on_bpm_scrolled)
 
-	_petal_bank_a = _make_petal("BANK A", "4 @ 1/4")
+	_petal_bank_a = _make_petal("BANK A", "4 @ DIV 1")
 	_petal_bank_a.pressed.connect(_on_bank_a_pressed)
 
 	_petal_bank_b = _make_petal("BANK B", "OFF")
@@ -126,7 +155,8 @@ func _build_ui() -> void:
 	_petal_voices = _make_petal("VOICES", "WOOD/HAT")
 	_petal_voices.pressed.connect(_on_voices_pressed)
 
-	_petal_focus = _make_petal("FOCUS", "STAGE")
+	_petal_focus = _make_petal("FOCUS", "VISUAL")
+	_petal_focus.show_inner_ring = true
 	_petal_focus.pressed.connect(_on_focus_pressed)
 
 	_petals = [
@@ -151,8 +181,8 @@ func _make_petal(p_text: String, s_text: String) -> HexButton:
 	p.radius = PETAL_RADIUS
 	p.primary_text = p_text
 	p.secondary_text = s_text
-	p.primary_font_size = 18
-	p.secondary_font_size = 11
+	p.primary_font_size = 24
+	p.secondary_font_size = 14
 	add_child(p)
 	return p
 
@@ -172,11 +202,11 @@ func _build_bpm_drawer() -> void:
 	]
 	for item: Array in specs:
 		var b: HexButton = HexButton.new()
-		b.radius = 46.0 if item[0] == "TAP" else 38.0
+		b.radius = 54.0 if item[0] == "TAP" else 44.0
 		b.primary_text = String(item[0])
 		b.secondary_text = String(item[1])
-		b.primary_font_size = 17
-		b.secondary_font_size = 10
+		b.primary_font_size = 22
+		b.secondary_font_size = 13
 		var delta_bpm: float = float(item[2])
 		if is_zero_approx(delta_bpm):
 			b.show_inner_ring = true
@@ -186,7 +216,6 @@ func _build_bpm_drawer() -> void:
 		_bpm_drawer.add_child(b)
 		_bpm_buttons.append(b)
 
-
 func _build_voices_drawer() -> void:
 	_voices_drawer = Control.new()
 	_voices_drawer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -194,17 +223,17 @@ func _build_voices_drawer() -> void:
 	add_child(_voices_drawer)
 
 	_btn_voice_a = HexButton.new()
-	_btn_voice_a.radius = 62.0
-	_btn_voice_a.primary_font_size = 18
-	_btn_voice_a.secondary_font_size = 12
+	_btn_voice_a.radius = 70.0
+	_btn_voice_a.primary_font_size = 22
+	_btn_voice_a.secondary_font_size = 13
 	_btn_voice_a.show_inner_ring = true
 	_btn_voice_a.pressed.connect(_on_cycle_voice_a)
 	_voices_drawer.add_child(_btn_voice_a)
 
 	_btn_voice_b = HexButton.new()
-	_btn_voice_b.radius = 62.0
-	_btn_voice_b.primary_font_size = 18
-	_btn_voice_b.secondary_font_size = 12
+	_btn_voice_b.radius = 70.0
+	_btn_voice_b.primary_font_size = 22
+	_btn_voice_b.secondary_font_size = 13
 	_btn_voice_b.pressed.connect(_on_cycle_voice_b)
 	_voices_drawer.add_child(_btn_voice_b)
 
@@ -216,12 +245,50 @@ func _connect_engine_signals() -> void:
 	if chain_router != null:
 		chain_router.step_fired.connect(_on_step_fired)
 		chain_router.pattern_changed.connect(_refresh_labels)
+	if options_drawer != null:
+		options_drawer.locale_selected.connect(func(_code: String) -> void: _refresh_labels())
+	if focus_view != null:
+		focus_view.closed.connect(_on_focus_closed)
+	LocaleManager.locale_changed.connect(func(_code: String) -> void: _refresh_labels())
+
+	var tm: Node = get_node_or_null("/root/ThemeManager")
+	if tm != null:
+		tm.theme_changed.connect(_sync_theme_colors)
+		tm.display_settings_changed.connect(_sync_theme_colors)
+
+
+func _sync_theme_colors() -> void:
+	var tm: Node = get_node_or_null("/root/ThemeManager")
+	if tm == null:
+		return
+
+	var p: Color = tm.get_primary_color()
+	var s: Color = tm.get_secondary_color()
+
+	if _status_label != null:
+		var stat_col: Color = p.lightened(0.15)
+		stat_col.a = 0.88
+		_status_label.add_theme_color_override("font_color", stat_col)
+
+	if _wip_label != null:
+		var wip_col: Color = s.lightened(0.20)
+		wip_col.a = 0.92
+		_wip_label.add_theme_color_override("font_color", wip_col)
+
+	if background_rect != null:
+		background_rect.color = Color(
+			p.r * 0.025 + s.r * 0.015,
+			p.g * 0.025 + s.g * 0.015,
+			p.b * 0.025 + s.b * 0.015,
+			1.0
+		)
 
 
 func _get_bloom_center() -> Vector2:
 	var w: float = maxf(size.x, 720.0)
 	var h: float = maxf(size.y, 1280.0)
-	var cy: float = minf(h * 0.36, 440.0) if _is_expanded else h * 0.46
+	var bottom_pad: float = HexButton.apothem(PETAL_RADIUS) + 148.0 if _is_expanded else COLLAPSED_RADIUS + 128.0
+	var cy: float = minf(h * 0.61, h - bottom_pad)
 	return Vector2(w * 0.5, cy)
 
 
@@ -239,6 +306,17 @@ func _layout_static() -> void:
 	_status_label.position = Vector2(0.0, 38.0)
 	_status_label.size = Vector2(w, 28.0)
 
+	_wip_label.position = Vector2(0.0, 68.0)
+	_wip_label.size = Vector2(w, 22.0)
+
+	_options_btn.center_pos = Vector2(82.0, 82.0)
+	_lang_btn.center_pos = Vector2(w - 82.0, 82.0)
+
+	if sequencer_strip != null:
+		var strip_w: float = w - 48.0
+		sequencer_strip.position = Vector2((w - strip_w) * 0.5, 225.0)
+		sequencer_strip.size = Vector2(strip_w, 410.0)
+
 	var origin: Vector2 = _get_bloom_center()
 	_center_hex.center_pos = origin
 	if _is_expanded:
@@ -248,13 +326,13 @@ func _layout_static() -> void:
 		for petal: HexButton in _petals:
 			petal.center_pos = origin
 
-	var drawer_y: float = maxf(h - 260.0, 820.0)
-	var bpm_xs: Array[float] = [-206.0, -110.0, 0.0, 110.0, 206.0]
+	var drawer_y: float = maxf(h - 110.0, 1165.0)
+	var bpm_xs: Array[float] = [-184.0, -98.0, 0.0, 98.0, 184.0]
 	for i: int in range(_bpm_buttons.size()):
 		_bpm_buttons[i].center_pos = Vector2(cx + bpm_xs[i], drawer_y)
 
-	_btn_voice_a.center_pos = Vector2(cx - 96.0, drawer_y)
-	_btn_voice_b.center_pos = Vector2(cx + 96.0, drawer_y)
+	_btn_voice_a.center_pos = Vector2(cx - 114.0, drawer_y)
+	_btn_voice_b.center_pos = Vector2(cx + 114.0, drawer_y)
 
 
 func _toggle_bloom() -> void:
@@ -266,15 +344,15 @@ func _toggle_bloom() -> void:
 	_bloom_tween = create_tween().set_parallel(true)
 
 	if _is_expanded:
-		_center_hex.primary_font_size = 22
-		_center_hex.secondary_font_size = 11
+		_center_hex.primary_font_size = 30
+		_center_hex.secondary_font_size = 14
 		_bloom_tween.tween_property(_center_hex, "radius", EXPANDED_CENTER_RADIUS, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_bloom_tween.tween_property(_center_hex, "center_pos", target_origin, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 		for i: int in range(_petals.size()):
 			var p: HexButton = _petals[i]
 			p.visible = true
-			p.radius = 16.0
+			p.radius = 30.0
 			p.center_pos = target_origin
 			p.modulate.a = 0.0
 			var dest: Vector2 = _get_petal_target(i, target_origin)
@@ -285,14 +363,14 @@ func _toggle_bloom() -> void:
 		_set_drawer(DrawerMode.BANK_A)
 	else:
 		_set_drawer(DrawerMode.NONE)
-		_center_hex.primary_font_size = 34
-		_center_hex.secondary_font_size = 14
+		_center_hex.primary_font_size = 48
+		_center_hex.secondary_font_size = 19
 		_bloom_tween.tween_property(_center_hex, "radius", COLLAPSED_RADIUS, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_bloom_tween.tween_property(_center_hex, "center_pos", target_origin, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 		for p: HexButton in _petals:
 			_bloom_tween.tween_property(p, "center_pos", target_origin, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			_bloom_tween.tween_property(p, "radius", 16.0, 0.20)
+			_bloom_tween.tween_property(p, "radius", 30.0, 0.20)
 			_bloom_tween.tween_property(p, "modulate:a", 0.0, 0.18)
 
 		_bloom_tween.chain().tween_callback(_hide_petals_if_collapsed)
@@ -324,58 +402,104 @@ func _set_drawer(mode: DrawerMode) -> void:
 	_petal_voices.is_selected = (mode == DrawerMode.VOICES)
 
 
+func _voice_label(voice: ClickPlayer.Voice) -> String:
+	match voice:
+		ClickPlayer.Voice.WOODBLOCK:
+			return LocaleManager.t("voice_wood", "WOOD")
+		ClickPlayer.Voice.RIMSHOT:
+			return LocaleManager.t("voice_rim", "RIM")
+		ClickPlayer.Voice.HIHAT:
+			return LocaleManager.t("voice_hat", "HAT")
+		ClickPlayer.Voice.SINE_BEEP:
+			return LocaleManager.t("voice_beep", "BEEP")
+		ClickPlayer.Voice.SUB_THUMP:
+			return LocaleManager.t("voice_sub", "SUB")
+	return LocaleManager.t("voice_wood", "WOOD")
+
+
+func _phase_label(phase: String) -> String:
+	if phase == "audible":
+		return LocaleManager.t("phase_aud", "AUD")
+	elif phase == "visual":
+		return LocaleManager.t("phase_vis", "VIS")
+	return LocaleManager.t("phase_blk", "BLK")
+
+
 func _refresh_labels() -> void:
 	var bpm_int: int = int(round(tick_engine.bpm)) if tick_engine != null else 90
 	var running: bool = tick_engine.is_running() if tick_engine != null else false
+	var is_wip: bool = LocaleManager.is_experimental()
+
+	_lang_btn.primary_text = LocaleManager.current_locale.to_upper()
+	_lang_btn.secondary_text = LocaleManager.t("lang_tier_wip", "WIP") if is_wip else "LANG"
+	_lang_btn.show_inner_ring = is_wip
+	_wip_label.visible = is_wip
+	if is_wip:
+		_wip_label.text = LocaleManager.t("lang_wip_notice", "Experimental localization (WIP)")
 
 	if _is_expanded:
 		_center_hex.primary_text = str(bpm_int)
-		_center_hex.secondary_text = "CLOSE"
+		_center_hex.secondary_text = LocaleManager.t("close", "CLOSE")
 	else:
-		_center_hex.primary_text = "%d BPM" % bpm_int
-		_center_hex.secondary_text = "RUNNING · TAP MENU" if running else "STOPPED · TAP MENU"
+		_center_hex.primary_text = "%d %s" % [bpm_int, LocaleManager.t("bpm", "BPM")]
+		_center_hex.secondary_text = LocaleManager.t("running_tap_menu", "RUNNING - TAP MENU") if running else LocaleManager.t("stopped_tap_menu", "STOPPED - TAP MENU")
 
 	_petal_bpm.primary_text = str(bpm_int)
-	_petal_bpm.secondary_text = "BPM · DRAG"
+	_petal_bpm.secondary_text = LocaleManager.t("bpm_drag", "BPM - DRAG")
 
-	_petal_play.primary_text = "STOP" if running else "PLAY"
-	_petal_play.secondary_text = "ACTIVE" if running else "IDLE"
+	if _bpm_buttons.size() == 5:
+		var bpm_tag: String = LocaleManager.t("bpm", "BPM")
+		_bpm_buttons[0].secondary_text = bpm_tag
+		_bpm_buttons[1].secondary_text = bpm_tag
+		_bpm_buttons[2].primary_text = LocaleManager.t("tap", "TAP")
+		_bpm_buttons[2].secondary_text = LocaleManager.t("tempo", "TEMPO")
+		_bpm_buttons[3].secondary_text = bpm_tag
+		_bpm_buttons[4].secondary_text = bpm_tag
+
+	_petal_play.primary_text = LocaleManager.t("stop", "STOP") if running else LocaleManager.t("play", "PLAY")
+	_petal_play.secondary_text = LocaleManager.t("active", "ACTIVE") if running else LocaleManager.t("idle", "IDLE")
 	_petal_play.is_selected = running
 
 	if chain_router != null:
 		var ba: BankState = chain_router.bank_a
 		var bb: BankState = chain_router.bank_b
-		_petal_bank_a.primary_text = "BANK A"
+		_petal_bank_a.primary_text = LocaleManager.t("bank_a", "BANK A")
 		_petal_bank_a.secondary_text = "%d @ %s" % [ba.step_count, ba.get_subdivision_label()]
 
-		_petal_bank_b.primary_text = "BANK B"
-		_petal_bank_b.secondary_text = ("%d @ %s" % [bb.step_count, bb.get_subdivision_label()]) if bb.enabled else "OFF"
+		_petal_bank_b.primary_text = LocaleManager.t("bank_b", "BANK B")
+		_petal_bank_b.secondary_text = ("%d @ %s" % [bb.step_count, bb.get_subdivision_label()]) if bb.enabled else LocaleManager.t("off", "OFF")
 		_petal_bank_b.is_dimmed = not bb.enabled and (_drawer_mode != DrawerMode.BANK_B)
 
-<<<<<<< Updated upstream
-		_petal_blackout.primary_text = chain_router.get_blackout_ratio_text()
-		var phase_tag: String = chain_router.get_current_phase().left(3).to_upper()
-		_petal_blackout.secondary_text = "WIN · %s" % phase_tag
-=======
 		var phase_tag: String = _phase_label(chain_router.get_current_phase())
 		_petal_focus.primary_text = LocaleManager.t("focus", "FOCUS")
-		_petal_focus.secondary_text = "%s - %s" % [chain_router.get_blackout_ratio_text(), phase_tag]
->>>>>>> Stashed changes
+		_petal_focus.secondary_text = LocaleManager.t("focus_visual", "VISUAL")
+		_petal_focus.is_selected = (focus_view != null and focus_view.visible)
 
 		var meter_summary: String = "A:%d(%s)" % [ba.step_count, ba.get_subdivision_label()]
 		if bb.enabled:
 			meter_summary += " + B:%d(%s)" % [bb.step_count, bb.get_subdivision_label()]
-		_status_label.text = "EL TIEMPO  |  %s  |  %s" % [meter_summary, phase_tag]
+		_status_label.text = "%s  |  %s  |  %s" % [LocaleManager.t("app_title", "EL TIEMPO"), meter_summary, phase_tag]
 
 	if click_player != null:
-		var va: String = click_player.get_voice_name(click_player.sound_a_voice)
-		var vb: String = click_player.get_voice_name(click_player.sound_b_voice)
-		_petal_voices.primary_text = "VOICES"
+		var va: String = _voice_label(click_player.sound_a_voice)
+		var vb: String = _voice_label(click_player.sound_b_voice)
+		_petal_voices.primary_text = LocaleManager.t("voices", "VOICES")
 		_petal_voices.secondary_text = "%s / %s" % [va, vb]
 		_btn_voice_a.primary_text = va
-		_btn_voice_a.secondary_text = "SOUND A"
+		_btn_voice_a.secondary_text = LocaleManager.t("sound_a", "SOUND A")
 		_btn_voice_b.primary_text = vb
-		_btn_voice_b.secondary_text = "SOUND B"
+		_btn_voice_b.secondary_text = LocaleManager.t("sound_b", "SOUND B")
+
+
+func _on_options_pressed() -> void:
+	_options_btn.trigger_pulse(0.9, 0.16)
+	if options_drawer != null:
+		options_drawer.open_drawer()
+
+
+func _on_lang_pressed() -> void:
+	LocaleManager.cycle_locale()
+	_lang_btn.trigger_pulse(0.9, 0.16)
 
 
 func _on_bpm_petal_pressed() -> void:
@@ -429,9 +553,15 @@ func _on_voices_pressed() -> void:
 
 
 func _on_focus_pressed() -> void:
-	_petal_focus.trigger_pulse(0.9, 0.16)
+	_petal_focus.trigger_pulse(0.95, 0.16)
 	if focus_view != null:
 		focus_view.open_focus()
+		_petal_focus.is_selected = true
+
+
+func _on_focus_closed() -> void:
+	_petal_focus.is_selected = false
+	_refresh_labels()
 
 
 func _on_cycle_voice_a() -> void:
@@ -449,17 +579,11 @@ func _on_cycle_voice_b() -> void:
 
 
 func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String) -> void:
-<<<<<<< Updated upstream
-	var phase_tag: String = phase.left(3).to_upper()
-	_petal_blackout.secondary_text = "WIN · %s" % phase_tag
-=======
 	var phase_tag: String = _phase_label(phase)
-	_petal_focus.secondary_text = "%s - %s" % [chain_router.get_blackout_ratio_text(), phase_tag]
 
 	if agent_observer != null:
 		var bpm_val: float = tick_engine.bpm if tick_engine != null else 90.0
 		agent_observer.set_agent_snapshot("Bank %s | Step %d | Phase %s | %.1f BPM" % [bank_id, step_idx + 1, phase_tag, bpm_val])
->>>>>>> Stashed changes
 
 	if not show_visual:
 		return
@@ -467,7 +591,7 @@ func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: boo
 	var intensity: float = 1.0 if voice == BankState.VoiceSlot.SOUND_A else 0.65
 	_center_hex.trigger_pulse(intensity, 0.22)
 	if not _is_expanded:
-		_center_hex.secondary_text = "%s · STEP %d  [%s]" % [bank_id, step_idx + 1, phase_tag]
+		_center_hex.secondary_text = "%s - %s %d  [%s]" % [bank_id, LocaleManager.t("step", "STEP"), step_idx + 1, phase_tag]
 	else:
 		if bank_id == "A":
 			_petal_bank_a.trigger_pulse(intensity * 0.75, 0.18)

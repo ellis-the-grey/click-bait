@@ -44,6 +44,8 @@ func _ready() -> void:
 	if tm != null:
 		tm.theme_changed.connect(_refresh_state)
 		tm.display_settings_changed.connect(_refresh_state)
+	if chain_router != null:
+		chain_router.blackout_changed.connect(func(_a: int, _v: int, _b: int) -> void: _refresh_state())
 	_refresh_state()
 
 

@@ -1,7 +1,7 @@
 class_name ChainRouter
 extends Node
 
-## Routes Bank A -> Bank B mixed-meter patterns and evaluates Audible/Visual/Blackout windows.
+## Routes Bank A -> Bank B patterns on a fixed 96-PPQ beat grid with 1-8 divisions per beat.
 
 signal step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String)
 signal subdivision_fired(bank_id: String, step_idx: int, sub_idx: int, sub_count: int, voice: int, show_visual: bool, phase: String)
@@ -29,7 +29,7 @@ var blackout_bars: int = 0
 var _blackout_preset_idx: int = 0
 var _active_bank: BankState
 var _current_step: int = 0
-var _ticks_until_next: int = 0
+var _beat_tick: int = 0
 var _bar_count: int = 0
 
 
@@ -39,8 +39,8 @@ func _ready() -> void:
 	if click_player == null:
 		click_player = get_node_or_null("../ClickPlayer") as ClickPlayer
 
-	bank_a = BankState.new("A", true, 4, BankState.Subdivision.QUARTER)
-	bank_b = BankState.new("B", false, 3, BankState.Subdivision.EIGHTH)
+	bank_a = BankState.new("A", true, 4, 1)
+	bank_b = BankState.new("B", false, 3, 2)
 	_active_bank = bank_a
 
 	if tick_engine != null:
@@ -112,28 +112,20 @@ func _on_playback_changed(running: bool) -> void:
 	if running:
 		_active_bank = bank_a
 		_current_step = 0
-		_ticks_until_next = 0
+		_beat_tick = 0
 		_bar_count = 0
 
 
 func _on_pulse(ppq_tick: int) -> void:
 	if ppq_tick == 0:
-<<<<<<< Updated upstream
-		_fire_current_step()
-		_ticks_until_next = _active_bank.get_ticks_per_step()
-=======
 		_beat_tick = 0
 		_fire_current_step(false, 0)
->>>>>>> Stashed changes
 		return
 
-	_ticks_until_next -= 1
-	if _ticks_until_next <= 0:
+	_beat_tick += 1
+	if _beat_tick >= TickEngine.PPQ:
+		_beat_tick = 0
 		_advance_step()
-<<<<<<< Updated upstream
-		_fire_current_step()
-		_ticks_until_next = _active_bank.get_ticks_per_step()
-=======
 		_fire_current_step(false, 0)
 	else:
 		var sub_idx: int = _get_subdivision_index(_active_bank, _beat_tick)
@@ -149,7 +141,6 @@ func _get_subdivision_index(bank: BankState, beat_tick: int) -> int:
 		if beat_tick == int(round(float(s * TickEngine.PPQ) / float(div))):
 			return s
 	return -1
->>>>>>> Stashed changes
 
 
 func _advance_step() -> void:
@@ -163,11 +154,7 @@ func _advance_step() -> void:
 			_bar_count += 1
 
 
-<<<<<<< Updated upstream
-func _fire_current_step() -> void:
-=======
 func _fire_current_step(is_subdivision: bool = false, sub_idx: int = 0) -> void:
->>>>>>> Stashed changes
 	if _active_bank.steps.is_empty():
 		return
 	if _current_step >= _active_bank.steps.size():
@@ -178,15 +165,17 @@ func _fire_current_step(is_subdivision: bool = false, sub_idx: int = 0) -> void:
 	var visual_enabled: bool = bool(step.get("visual", true))
 	var phase: String = get_current_phase()
 
-	if voice != BankState.VoiceSlot.OFF and phase == "audible" and click_player != null:
-		click_player.play_slot(voice)
+	# If a beat is silenced (VoiceSlot.OFF), silence both its main click and its subdivisions
+	var emitted_voice: int = BankState.VoiceSlot.OFF
+	if voice != BankState.VoiceSlot.OFF:
+		emitted_voice = BankState.VoiceSlot.SOUND_B if is_subdivision else voice
+		if phase == "audible" and click_player != null:
+			if is_subdivision:
+				click_player.play_slot(BankState.VoiceSlot.SOUND_B, -5.5)
+			else:
+				click_player.play_slot(voice, 0.0)
 
 	var show_visual: bool = visual_enabled and (phase != "blackout")
-<<<<<<< Updated upstream
-	step_fired.emit(_active_bank.bank_id, _current_step, voice, show_visual, phase)
-=======
-	var emitted_voice: int = BankState.VoiceSlot.SOUND_B if is_subdivision else voice
 	var div_count: int = clampi(_active_bank.subdivision, BankState.MIN_DIVISIONS, BankState.MAX_DIVISIONS)
 	subdivision_fired.emit(_active_bank.bank_id, _current_step, sub_idx, div_count, emitted_voice, show_visual, phase)
 	step_fired.emit(_active_bank.bank_id, _current_step, emitted_voice, show_visual, phase)
->>>>>>> Stashed changes

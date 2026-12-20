@@ -46,6 +46,7 @@
         "lang_wip_notice": "Experimental localization (WIP)",
         "external_link_notice": "External third-party site (not affiliated with earreverent)",
         "focus": "FOCUS",
+        "focus_visual": "VISUAL",
         "strong": "STRONG",
         "downbeat": "DOWNBEAT",
         "all": "ALL"
@@ -97,6 +98,7 @@
         "lang_wip_notice": "Traduccion experimental (en desarrollo)",
         "external_link_notice": "Sitio externo de terceros (ajeno a earreverent)",
         "focus": "ENFOQUE",
+        "focus_visual": "VISUAL",
         "strong": "FUERTE",
         "downbeat": "TIEMPO 1",
         "all": "TODO"
@@ -148,6 +150,7 @@
         "lang_wip_notice": "Localizacion experimental (en desarrollo)",
         "external_link_notice": "Sitio externo de terceros (sin relacion con earreverent)",
         "focus": "ENFOQUE",
+        "focus_visual": "VISUAL",
         "strong": "FUERTE",
         "downbeat": "TIEMPO 1",
         "all": "TODO"
@@ -199,6 +202,7 @@
         "lang_wip_notice": "Traducao experimental (em desenvolvimento)",
         "external_link_notice": "Site externo de terceiros (nao afiliado a earreverent)",
         "focus": "FOCO",
+        "focus_visual": "VISUAL",
         "strong": "FORTE",
         "downbeat": "TEMPO 1",
         "all": "TODOS"
@@ -250,6 +254,7 @@
         "lang_wip_notice": "Experimentelle Sprache (in Arbeit)",
         "external_link_notice": "Externe Drittanbieter-Seite (nicht mit earreverent verbunden)",
         "focus": "FOKUS",
+        "focus_visual": "VISUELL",
         "strong": "STARK",
         "downbeat": "EINS",
         "all": "ALLE"
@@ -301,6 +306,7 @@
         "lang_wip_notice": "Traduction experimentale (en cours)",
         "external_link_notice": "Site externe tiers (non affilie a earreverent)",
         "focus": "FOCUS",
+        "focus_visual": "VISUEL",
         "strong": "FORT",
         "downbeat": "TEMPS 1",
         "all": "TOUT"
@@ -352,6 +358,7 @@
         "lang_wip_notice": "実験的ローカライズ（開発中）",
         "external_link_notice": "外部サイト（earreverentとは無関係です）",
         "focus": "集中",
+        "focus_visual": "視覚",
         "strong": "強拍",
         "downbeat": "頭拍",
         "all": "全拍"
@@ -403,6 +410,7 @@
         "lang_wip_notice": "실험적 번역 (개발 중)",
         "external_link_notice": "외부 제3자 사이트 (earreverent와 무관)",
         "focus": "집중",
+        "focus_visual": "시각",
         "strong": "강박",
         "downbeat": "첫박",
         "all": "전체"
@@ -454,6 +462,7 @@
         "lang_wip_notice": "实验性本地化（开发中）",
         "external_link_notice": "外部第三方网站（与 earreverent 无关）",
         "focus": "专注",
+        "focus_visual": "视觉",
         "strong": "强拍",
         "downbeat": "重拍",
         "all": "全部"
@@ -505,6 +514,7 @@
         "lang_wip_notice": "Versio experimentalis (in opere)",
         "external_link_notice": "Situs externus (non coniunctus cum earreverent)",
         "focus": "INTENTIO",
+        "focus_visual": "VISUS",
         "strong": "FORTIS",
         "downbeat": "ICTUS",
         "all": "OMNES"
@@ -556,6 +566,7 @@
         "lang_wip_notice": "ترجمة تجريبية قيد التطوير",
         "external_link_notice": "موقع خارجي غير تابع لـ earreverent",
         "focus": "تركيز",
+        "focus_visual": "مرئي",
         "strong": "قوي",
         "downbeat": "نبرة",
         "all": "الكل"
