@@ -15,7 +15,13 @@ const MAX_BPM: float = 300.0
 const TAP_TIMEOUT_SEC: float = 2.5
 const MAX_TAPS: int = 4
 
+<<<<<<< Updated upstream
 @export_range(20.0, 300.0, 0.5) var bpm: float = 90.0:
+=======
+var default_bpm: float = 60.0
+
+@export_range(1.0, 420.0, 0.5) var bpm: float = default_bpm:
+>>>>>>> Stashed changes
 	set(value):
 		var clamped: float = clampf(value, MIN_BPM, MAX_BPM)
 		if is_equal_approx(bpm, clamped):

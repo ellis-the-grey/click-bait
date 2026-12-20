@@ -8,6 +8,13 @@ extends Control
 @export var click_player: ClickPlayer
 @export var chain_router: ChainRouter
 @export var sequencer_strip: SequencerStrip
+<<<<<<< Updated upstream
+=======
+@export var options_drawer: OptionsDrawer
+@export var agent_observer: AgentObserver
+@export var focus_view: FocusView
+@export var background_rect: ColorRect
+>>>>>>> Stashed changes
 
 const COLLAPSED_RADIUS: float = 160.0
 const EXPANDED_CENTER_RADIUS: float = 76.0
@@ -31,7 +38,7 @@ var _petal_bank_a: HexButton
 var _petal_bank_b: HexButton
 var _petal_play: HexButton
 var _petal_voices: HexButton
-var _petal_blackout: HexButton
+var _petal_focus: HexButton
 
 var _bpm_drawer: Control
 var _bpm_buttons: Array[HexButton] = []
@@ -52,6 +59,17 @@ func _ready() -> void:
 		chain_router = get_node_or_null("../ChainRouter") as ChainRouter
 	if sequencer_strip == null:
 		sequencer_strip = get_node_or_null("../SequencerStrip") as SequencerStrip
+<<<<<<< Updated upstream
+=======
+	if options_drawer == null:
+		options_drawer = get_node_or_null("../OptionsDrawer") as OptionsDrawer
+	if agent_observer == null:
+		agent_observer = get_node_or_null("../AgentObserver") as AgentObserver
+	if focus_view == null:
+		focus_view = get_node_or_null("../FocusView") as FocusView
+	if background_rect == null:
+		background_rect = get_node_or_null("../Background") as ColorRect
+>>>>>>> Stashed changes
 
 	_build_ui()
 	_connect_engine_signals()
@@ -108,8 +126,8 @@ func _build_ui() -> void:
 	_petal_voices = _make_petal("VOICES", "WOOD/HAT")
 	_petal_voices.pressed.connect(_on_voices_pressed)
 
-	_petal_blackout = _make_petal("4:0:0", "WINDOW")
-	_petal_blackout.pressed.connect(_on_blackout_pressed)
+	_petal_focus = _make_petal("FOCUS", "STAGE")
+	_petal_focus.pressed.connect(_on_focus_pressed)
 
 	_petals = [
 		_petal_bpm,
@@ -117,7 +135,7 @@ func _build_ui() -> void:
 		_petal_bank_b,
 		_petal_play,
 		_petal_voices,
-		_petal_blackout
+		_petal_focus
 	]
 
 	for petal: HexButton in _petals:
@@ -334,9 +352,15 @@ func _refresh_labels() -> void:
 		_petal_bank_b.secondary_text = ("%d @ %s" % [bb.step_count, bb.get_subdivision_label()]) if bb.enabled else "OFF"
 		_petal_bank_b.is_dimmed = not bb.enabled and (_drawer_mode != DrawerMode.BANK_B)
 
+<<<<<<< Updated upstream
 		_petal_blackout.primary_text = chain_router.get_blackout_ratio_text()
 		var phase_tag: String = chain_router.get_current_phase().left(3).to_upper()
 		_petal_blackout.secondary_text = "WIN · %s" % phase_tag
+=======
+		var phase_tag: String = _phase_label(chain_router.get_current_phase())
+		_petal_focus.primary_text = LocaleManager.t("focus", "FOCUS")
+		_petal_focus.secondary_text = "%s - %s" % [chain_router.get_blackout_ratio_text(), phase_tag]
+>>>>>>> Stashed changes
 
 		var meter_summary: String = "A:%d(%s)" % [ba.step_count, ba.get_subdivision_label()]
 		if bb.enabled:
@@ -404,10 +428,10 @@ func _on_voices_pressed() -> void:
 	_set_drawer(DrawerMode.VOICES)
 
 
-func _on_blackout_pressed() -> void:
-	if chain_router != null:
-		chain_router.cycle_blackout_preset()
-		_petal_blackout.trigger_pulse(0.85, 0.18)
+func _on_focus_pressed() -> void:
+	_petal_focus.trigger_pulse(0.9, 0.16)
+	if focus_view != null:
+		focus_view.open_focus()
 
 
 func _on_cycle_voice_a() -> void:
@@ -425,8 +449,17 @@ func _on_cycle_voice_b() -> void:
 
 
 func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String) -> void:
+<<<<<<< Updated upstream
 	var phase_tag: String = phase.left(3).to_upper()
 	_petal_blackout.secondary_text = "WIN · %s" % phase_tag
+=======
+	var phase_tag: String = _phase_label(phase)
+	_petal_focus.secondary_text = "%s - %s" % [chain_router.get_blackout_ratio_text(), phase_tag]
+
+	if agent_observer != null:
+		var bpm_val: float = tick_engine.bpm if tick_engine != null else 90.0
+		agent_observer.set_agent_snapshot("Bank %s | Step %d | Phase %s | %.1f BPM" % [bank_id, step_idx + 1, phase_tag, bpm_val])
+>>>>>>> Stashed changes
 
 	if not show_visual:
 		return

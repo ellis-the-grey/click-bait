@@ -4,6 +4,7 @@ extends Node
 ## Routes Bank A -> Bank B mixed-meter patterns and evaluates Audible/Visual/Blackout windows.
 
 signal step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String)
+signal subdivision_fired(bank_id: String, step_idx: int, sub_idx: int, sub_count: int, voice: int, show_visual: bool, phase: String)
 signal pattern_changed()
 signal blackout_changed(audible_bars: int, visual_bars: int, blackout_bars: int)
 
@@ -117,15 +118,38 @@ func _on_playback_changed(running: bool) -> void:
 
 func _on_pulse(ppq_tick: int) -> void:
 	if ppq_tick == 0:
+<<<<<<< Updated upstream
 		_fire_current_step()
 		_ticks_until_next = _active_bank.get_ticks_per_step()
+=======
+		_beat_tick = 0
+		_fire_current_step(false, 0)
+>>>>>>> Stashed changes
 		return
 
 	_ticks_until_next -= 1
 	if _ticks_until_next <= 0:
 		_advance_step()
+<<<<<<< Updated upstream
 		_fire_current_step()
 		_ticks_until_next = _active_bank.get_ticks_per_step()
+=======
+		_fire_current_step(false, 0)
+	else:
+		var sub_idx: int = _get_subdivision_index(_active_bank, _beat_tick)
+		if sub_idx > 0:
+			_fire_current_step(true, sub_idx)
+
+
+func _get_subdivision_index(bank: BankState, beat_tick: int) -> int:
+	var div: int = clampi(bank.subdivision, BankState.MIN_DIVISIONS, BankState.MAX_DIVISIONS)
+	if beat_tick == 0:
+		return 0
+	for s: int in range(1, div):
+		if beat_tick == int(round(float(s * TickEngine.PPQ) / float(div))):
+			return s
+	return -1
+>>>>>>> Stashed changes
 
 
 func _advance_step() -> void:
@@ -139,7 +163,11 @@ func _advance_step() -> void:
 			_bar_count += 1
 
 
+<<<<<<< Updated upstream
 func _fire_current_step() -> void:
+=======
+func _fire_current_step(is_subdivision: bool = false, sub_idx: int = 0) -> void:
+>>>>>>> Stashed changes
 	if _active_bank.steps.is_empty():
 		return
 	if _current_step >= _active_bank.steps.size():
@@ -154,4 +182,11 @@ func _fire_current_step() -> void:
 		click_player.play_slot(voice)
 
 	var show_visual: bool = visual_enabled and (phase != "blackout")
+<<<<<<< Updated upstream
 	step_fired.emit(_active_bank.bank_id, _current_step, voice, show_visual, phase)
+=======
+	var emitted_voice: int = BankState.VoiceSlot.SOUND_B if is_subdivision else voice
+	var div_count: int = clampi(_active_bank.subdivision, BankState.MIN_DIVISIONS, BankState.MAX_DIVISIONS)
+	subdivision_fired.emit(_active_bank.bank_id, _current_step, sub_idx, div_count, emitted_voice, show_visual, phase)
+	step_fired.emit(_active_bank.bank_id, _current_step, emitted_voice, show_visual, phase)
+>>>>>>> Stashed changes
