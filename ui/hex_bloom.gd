@@ -10,6 +10,7 @@ extends Control
 @export var sequencer_strip: SequencerStrip
 @export var options_drawer: OptionsDrawer
 @export var agent_observer: AgentObserver
+@export var focus_view: FocusView
 @export var background_rect: ColorRect
 
 const COLLAPSED_RADIUS: float = 248.0
@@ -37,7 +38,7 @@ var _petal_bank_a: HexButton
 var _petal_bank_b: HexButton
 var _petal_play: HexButton
 var _petal_voices: HexButton
-var _petal_blackout: HexButton
+var _petal_focus: HexButton
 
 var _bpm_drawer: Control
 var _bpm_buttons: Array[HexButton] = []
@@ -62,6 +63,8 @@ func _ready() -> void:
 		options_drawer = get_node_or_null("../OptionsDrawer") as OptionsDrawer
 	if agent_observer == null:
 		agent_observer = get_node_or_null("../AgentObserver") as AgentObserver
+	if focus_view == null:
+		focus_view = get_node_or_null("../FocusView") as FocusView
 	if background_rect == null:
 		background_rect = get_node_or_null("../Background") as ColorRect
 
@@ -77,6 +80,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if focus_view != null and focus_view.visible:
+		return
 	if event is InputEventKey:
 		var key: InputEventKey = event as InputEventKey
 		if key.pressed and not key.echo and key.keycode == KEY_SPACE:
@@ -150,8 +155,9 @@ func _build_ui() -> void:
 	_petal_voices = _make_petal("VOICES", "WOOD/HAT")
 	_petal_voices.pressed.connect(_on_voices_pressed)
 
-	_petal_blackout = _make_petal("4:0:0", "WINDOW")
-	_petal_blackout.pressed.connect(_on_blackout_pressed)
+	_petal_focus = _make_petal("FOCUS", "VISUAL")
+	_petal_focus.show_inner_ring = true
+	_petal_focus.pressed.connect(_on_focus_pressed)
 
 	_petals = [
 		_petal_bpm,
@@ -159,7 +165,7 @@ func _build_ui() -> void:
 		_petal_bank_b,
 		_petal_play,
 		_petal_voices,
-		_petal_blackout
+		_petal_focus
 	]
 
 	for petal: HexButton in _petals:
@@ -241,6 +247,8 @@ func _connect_engine_signals() -> void:
 		chain_router.pattern_changed.connect(_refresh_labels)
 	if options_drawer != null:
 		options_drawer.locale_selected.connect(func(_code: String) -> void: _refresh_labels())
+	if focus_view != null:
+		focus_view.closed.connect(_on_focus_closed)
 	LocaleManager.locale_changed.connect(func(_code: String) -> void: _refresh_labels())
 
 	var tm: Node = get_node_or_null("/root/ThemeManager")
@@ -462,9 +470,10 @@ func _refresh_labels() -> void:
 		_petal_bank_b.secondary_text = ("%d @ %s" % [bb.step_count, bb.get_subdivision_label()]) if bb.enabled else LocaleManager.t("off", "OFF")
 		_petal_bank_b.is_dimmed = not bb.enabled and (_drawer_mode != DrawerMode.BANK_B)
 
-		_petal_blackout.primary_text = chain_router.get_blackout_ratio_text()
 		var phase_tag: String = _phase_label(chain_router.get_current_phase())
-		_petal_blackout.secondary_text = "%s - %s" % [LocaleManager.t("win", "WIN"), phase_tag]
+		_petal_focus.primary_text = LocaleManager.t("focus", "FOCUS")
+		_petal_focus.secondary_text = LocaleManager.t("focus_visual", "VISUAL")
+		_petal_focus.is_selected = (focus_view != null and focus_view.visible)
 
 		var meter_summary: String = "A:%d(%s)" % [ba.step_count, ba.get_subdivision_label()]
 		if bb.enabled:
@@ -543,10 +552,16 @@ func _on_voices_pressed() -> void:
 	_set_drawer(DrawerMode.VOICES)
 
 
-func _on_blackout_pressed() -> void:
-	if chain_router != null:
-		chain_router.cycle_blackout_preset()
-		_petal_blackout.trigger_pulse(0.85, 0.18)
+func _on_focus_pressed() -> void:
+	_petal_focus.trigger_pulse(0.95, 0.16)
+	if focus_view != null:
+		focus_view.open_focus()
+		_petal_focus.is_selected = true
+
+
+func _on_focus_closed() -> void:
+	_petal_focus.is_selected = false
+	_refresh_labels()
 
 
 func _on_cycle_voice_a() -> void:
@@ -565,7 +580,6 @@ func _on_cycle_voice_b() -> void:
 
 func _on_step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String) -> void:
 	var phase_tag: String = _phase_label(phase)
-	_petal_blackout.secondary_text = "%s - %s" % [LocaleManager.t("win", "WIN"), phase_tag]
 
 	if agent_observer != null:
 		var bpm_val: float = tick_engine.bpm if tick_engine != null else 90.0

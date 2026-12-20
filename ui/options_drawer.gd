@@ -4,6 +4,8 @@ class_name OptionsDrawer
 signal closed()
 signal locale_selected(code: String)
 
+@export var chain_router: ChainRouter
+
 const LANG_PREVIEWS_PATH: String = "res://data/language_previews.json"
 
 var _backdrop: ColorRect
@@ -11,6 +13,7 @@ var _panel: PanelContainer
 var _perf_check: CheckButton
 var _anim_check: CheckButton
 var _debug_check: CheckButton
+var _blackout_btn: Button
 var _glitch_mode_opt: OptionButton
 var _periodic_row: HBoxContainer
 var _periodic_sec_opt: OptionButton
@@ -32,6 +35,8 @@ var _lang_data: Dictionary = {}
 func _ready() -> void:
 	layer = 20
 	visible = false
+	if chain_router == null:
+		chain_router = get_node_or_null("../ChainRouter") as ChainRouter
 	_load_language_previews()
 	_build_ui()
 
@@ -39,6 +44,8 @@ func _ready() -> void:
 	if tm != null:
 		tm.theme_changed.connect(_refresh_state)
 		tm.display_settings_changed.connect(_refresh_state)
+	if chain_router != null:
+		chain_router.blackout_changed.connect(func(_a: int, _v: int, _b: int) -> void: _refresh_state())
 	_refresh_state()
 
 
@@ -129,6 +136,11 @@ func _build_ui() -> void:
 	_debug_check.text = "Show AgentObserver Performance & Telemetry HUD"
 	_debug_check.toggled.connect(_on_debug_toggled)
 	body.add_child(_debug_check)
+
+	_blackout_btn = Button.new()
+	_blackout_btn.text = "Practice Window (AUD : VIS : BLK) — 4:0:0"
+	_blackout_btn.pressed.connect(_on_cycle_blackout_pressed)
+	body.add_child(_blackout_btn)
 
 	body.add_child(HSeparator.new())
 
@@ -335,6 +347,9 @@ func _refresh_state() -> void:
 
 		_rebuild_theme_grid(tm)
 
+	if _blackout_btn != null and chain_router != null:
+		_blackout_btn.text = "Practice Window (AUD : VIS : BLK) — %s" % chain_router.get_blackout_ratio_text()
+
 	var active_code: String = _get_active_locale_code()
 	_update_language_preview_for_code(active_code)
 
@@ -494,3 +509,9 @@ func _on_language_picked(entry: Dictionary) -> void:
 	if tm != null:
 		tm.trigger_touch_glitch(0.8)
 	locale_selected.emit(code)
+
+
+func _on_cycle_blackout_pressed() -> void:
+	if chain_router != null:
+		chain_router.cycle_blackout_preset()
+		_refresh_state()

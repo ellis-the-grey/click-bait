@@ -4,6 +4,7 @@ extends Node
 ## Routes Bank A -> Bank B patterns on a fixed 96-PPQ beat grid with 1-8 divisions per beat.
 
 signal step_fired(bank_id: String, step_idx: int, voice: int, show_visual: bool, phase: String)
+signal subdivision_fired(bank_id: String, step_idx: int, sub_idx: int, sub_count: int, voice: int, show_visual: bool, phase: String)
 signal pattern_changed()
 signal blackout_changed(audible_bars: int, visual_bars: int, blackout_bars: int)
 
@@ -118,16 +119,28 @@ func _on_playback_changed(running: bool) -> void:
 func _on_pulse(ppq_tick: int) -> void:
 	if ppq_tick == 0:
 		_beat_tick = 0
-		_fire_current_step(false)
+		_fire_current_step(false, 0)
 		return
 
 	_beat_tick += 1
 	if _beat_tick >= TickEngine.PPQ:
 		_beat_tick = 0
 		_advance_step()
-		_fire_current_step(false)
-	elif _active_bank.is_subdivision_tick(_beat_tick):
-		_fire_current_step(true)
+		_fire_current_step(false, 0)
+	else:
+		var sub_idx: int = _get_subdivision_index(_active_bank, _beat_tick)
+		if sub_idx > 0:
+			_fire_current_step(true, sub_idx)
+
+
+func _get_subdivision_index(bank: BankState, beat_tick: int) -> int:
+	var div: int = clampi(bank.subdivision, BankState.MIN_DIVISIONS, BankState.MAX_DIVISIONS)
+	if beat_tick == 0:
+		return 0
+	for s: int in range(1, div):
+		if beat_tick == int(round(float(s * TickEngine.PPQ) / float(div))):
+			return s
+	return -1
 
 
 func _advance_step() -> void:
@@ -141,7 +154,7 @@ func _advance_step() -> void:
 			_bar_count += 1
 
 
-func _fire_current_step(is_subdivision: bool = false) -> void:
+func _fire_current_step(is_subdivision: bool = false, sub_idx: int = 0) -> void:
 	if _active_bank.steps.is_empty():
 		return
 	if _current_step >= _active_bank.steps.size():
@@ -152,12 +165,17 @@ func _fire_current_step(is_subdivision: bool = false) -> void:
 	var visual_enabled: bool = bool(step.get("visual", true))
 	var phase: String = get_current_phase()
 
-	if voice != BankState.VoiceSlot.OFF and phase == "audible" and click_player != null:
-		if is_subdivision:
-			click_player.play_slot(BankState.VoiceSlot.SOUND_B, -5.5)
-		else:
-			click_player.play_slot(voice, 0.0)
+	# If a beat is silenced (VoiceSlot.OFF), silence both its main click and its subdivisions
+	var emitted_voice: int = BankState.VoiceSlot.OFF
+	if voice != BankState.VoiceSlot.OFF:
+		emitted_voice = BankState.VoiceSlot.SOUND_B if is_subdivision else voice
+		if phase == "audible" and click_player != null:
+			if is_subdivision:
+				click_player.play_slot(BankState.VoiceSlot.SOUND_B, -5.5)
+			else:
+				click_player.play_slot(voice, 0.0)
 
 	var show_visual: bool = visual_enabled and (phase != "blackout")
-	var emitted_voice: int = BankState.VoiceSlot.SOUND_B if is_subdivision else voice
+	var div_count: int = clampi(_active_bank.subdivision, BankState.MIN_DIVISIONS, BankState.MAX_DIVISIONS)
+	subdivision_fired.emit(_active_bank.bank_id, _current_step, sub_idx, div_count, emitted_voice, show_visual, phase)
 	step_fired.emit(_active_bank.bank_id, _current_step, emitted_voice, show_visual, phase)
