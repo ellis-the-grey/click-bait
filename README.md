@@ -1,6 +1,6 @@
 # El Tiempo (Working Codename: Click Bait)
 
-An offline-first, open-source Godot 4 rhythm utility and practice sandbox by **earreverent** (`earreverent.com`). Features a drift-free 420-PPQ clock, Bank A/B mixed-meter chaining, blackout bar training windows, and a procedural green CRT hexagonal interface designed to be intuitive for both musicians and non-musicians.
+An offline-first, open-source Godot 4 rhythm utility and practice sandbox by **earreverent** (`earreverent.com`). Features a drift-free clock, Bank A/B mixed-meter chaining, blackout bar training windows, and a procedural green CRT hexagonal interface designed to be intuitive for both musicians and non-musicians.
 
 ## Philosophy & Distribution
 * **100% Offline:** Everything runs locally on your device. No internet connection, no accounts, no ads, and no tracking.
