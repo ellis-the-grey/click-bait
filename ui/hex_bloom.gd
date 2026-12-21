@@ -123,7 +123,7 @@ func _build_ui() -> void:
 	_lang_btn = HexButton.new()
 	_lang_btn.radius = 66.0
 	_lang_btn.primary_font_size = 20
-	_lang_btn.secondary_font_size = 14
+	_lang_btn.secondary_font_size = 16
 	_lang_btn.pressed.connect(_on_lang_pressed)
 	add_child(_lang_btn)
 

@@ -9,14 +9,15 @@ signal right_clicked()
 signal dragged_y(delta_y: float)
 signal scrolled(direction: int)
 
-const FONT_SCALE: float = 1.25  # Adjust this single number (e.g., 1.15, 1.25, 1.4)
+const FONT_SCALE: float = 1.1  # Adjust this single number (e.g., 1.15, 1.25, 1.4)
+const HEX_SCALE: float = 1.1  # Adjust this single number to scale all hexes
 
 const SQRT3: float = 1.7320508075688772
 const DRAG_SLOP_PX: float = 18.0
 
 var radius: float = 64.0:
 	set(value):
-		radius = maxf(value, 8.0)
+		radius = maxf(value * HEX_SCALE, 8.0)
 		_update_geometry()
 
 var center_pos: Vector2 = Vector2.ZERO:
